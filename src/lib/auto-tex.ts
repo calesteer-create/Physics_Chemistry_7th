@@ -28,14 +28,14 @@ export type AutoSeg =
 /** وحدات معقدة تسبق البديل الأقصر في التنويع. */
 const UNIT_COMPOUND = String.raw`km\/h|m\/s|km\.h[⁻¹²]*|m\.s[⁻¹²]*|px\/N`;
 /** وحدات قصيرة (تُسمح بعد رقم في قاعدة الكمية). */
-const UNIT_SHORT = String.raw`kg|km|cm|mm|min|px|m|g|h|s|N`;
+const UNIT_SHORT = String.raw`mmHg|kg|km|cm|mm|min|px|atm|rad|Pa|m|g|h|s|N|J|W`;
 /** أسّ تخطيطي أو ASCII ملتصق بالوحدة: `m²` / `m^2` — قطعة واحدة لا قطعتان. */
 const POWER = String.raw`(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\^\d+)`;
 const UNIT_AFTER_NUMBER = `(?:${UNIT_COMPOUND}|${UNIT_SHORT})(?:${POWER})?`;
 /** وحدة مفردة بأسّ، تُعامل كقطعة KaTeX واحدة داخل النص العربي. */
 const UNIT_WITH_POWER = `(?:${UNIT_COMPOUND}|${UNIT_SHORT})${POWER}`;
 /** وحدات تُعرض مفردة بلا رقم (الحرف الواحد يُعامل رمزًا لا وحدة). */
-const UNIT_STANDALONE = `(?:${UNIT_COMPOUND}|kg|km|cm|mm|min|px)`;
+const UNIT_STANDALONE = `(?:${UNIT_COMPOUND}|mmHg|kg|km|cm|mm|min|px|atm|rad|Pa)`;
 /** وحدات مسموحة داخل قوسين صريحيين `(m)`. */
 const UNIT_PAREN = String.raw`km\/h|m\/s|kg|km|cm|mm|min|m|s|h|N`;
 /** رموز علمية مفردة الحرف. */

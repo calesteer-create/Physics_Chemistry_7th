@@ -80,7 +80,12 @@ function walkPair(o: unknown, n: unknown, path: string, diffs: Diff[], shapeErro
 function collect(): { diffs: Diff[]; shapeErrors: string[] } {
   const diffs: Diff[] = [];
   const shapeErrors: string[] = [];
-  walkPair(approved, current, "lesson", diffs, shapeErrors);
+  // Migrate only the historical check option representation, not notebook data.
+  const migrated = { ...approved, stages: approved.stages.map(stage => ({
+    ...stage, blocks: stage.blocks.map(block => block.type === "check"
+      ? { ...block, options: block.options.map(t => [{ t }]) } : block),
+  })) };
+  walkPair(migrated, current, "lesson", diffs, shapeErrors);
   return { diffs, shapeErrors };
 }
 

@@ -54,6 +54,12 @@
 
 .platformNotice { margin: 0 0 16px; border: 1.5px dashed rgba(255,176,58,.45); border-radius: 14px; background: rgba(255,176,58,.06); padding: 12px 15px; color: #ffd08a; font-size: 13.5px; font-weight: 900; line-height: 1.9; }
 
+@media (max-width: 40rem) {
+  /* The question number's desktop indentation must not consume a phone diagram. */
+  .wrap :global(.mr-16):has(> .figure) { margin-right: 0; }
+  .wrap :global(.px-6):has(> :global(.mr-16) > .figure) { padding-inline: 8px; }
+}
+
 @media (max-width: 30rem) {
   .card { border-radius: 14px; }
   .fillInput { width: 100%; display: block; margin: 6px 0; }

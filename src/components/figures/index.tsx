@@ -233,7 +233,7 @@ export function FigureBlock({ figure, caption }: { figure: FigureRef; caption?: 
           </span>
         )}
       </div>
-      <div className="flex justify-center bg-[rgba(6,14,30,0.45)] px-6 py-8">
+      <div className={`flex justify-center bg-[rgba(6,14,30,0.45)] py-8 ${figure.kind === "svg" && figure.src.startsWith("liquid-pressure-") ? "px-2 sm:px-6" : "px-6"}`}>
         {Svg ? (
           <Svg />
         ) : (

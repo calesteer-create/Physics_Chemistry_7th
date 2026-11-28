@@ -1,3 +1,4 @@
+import ts from "typescript";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -149,7 +150,30 @@ test("notebook source equals approved transcription; parser does not summarize; 
   );
   assert.equal(simpleMachinesLesson.stages.length, 8);
 });
-test("legacy lesson sources, notebooks, quiz bank, runner, grading and publishing are byte-identical to base", () => {
+/** Apply only the approved, representation-only check option migration to the historical source. */
+function migrateCheckOptions(source: string): string {
+  const file = ts.createSourceFile("legacy.ts", source, ts.ScriptTarget.Latest, true);
+  const edits: { start: number; end: number; text: string }[] = [];
+  function visit(node: ts.Node) {
+    if (ts.isObjectLiteralExpression(node) && node.properties.some(p =>
+      ts.isPropertyAssignment(p) && p.name.getText(file) === "type" && p.initializer.getText(file) === '"check"')) {
+      const option = node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText(file) === "options");
+      if (option && ts.isPropertyAssignment(option) && ts.isArrayLiteralExpression(option.initializer)) {
+        for (const element of option.initializer.elements) {
+          assert.ok(ts.isStringLiteral(element), "legacy options must be strings");
+          edits.push({ start: element.getStart(file), end: element.getEnd(), text: `[{ t: ${element.getText(file)} }]` });
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  for (const edit of edits.sort((a, b) => b.start - a.start))
+    source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
+  return source;
+}
+
+test("legacy sources match base apart from the check option representation migration", () => {
   for (const path of [
     "src/content/lessons/unit1/motion-and-rest.ts",
     "src/content/lessons/unit1/force-and-motion.ts",
@@ -166,7 +190,9 @@ test("legacy lesson sources, notebooks, quiz bank, runner, grading and publishin
   ]) {
     assert.equal(
       readFileSync(path, "utf8"),
-      execFileSync("git", ["show", `${base}:${path}`], { encoding: "utf8" }),
+      path.startsWith("src/content/lessons/unit1/")
+        ? migrateCheckOptions(execFileSync("git", ["show", `${base}:${path}`], { encoding: "utf8" }))
+        : execFileSync("git", ["show", `${base}:${path}`], { encoding: "utf8" }),
       path,
     );
   }

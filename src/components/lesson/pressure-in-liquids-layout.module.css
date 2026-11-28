@@ -1,0 +1,4 @@
+/* Reserve the phone viewport for the lesson's diagrams rather than nested gutters. */
+@media (max-width: 40rem) {
+  .lesson.lesson { padding-inline: 12px; }
+}
