@@ -42,7 +42,7 @@ export type LessonBlock =
   | { type: "note"; rich: Rich; tone?: "info" | "warn" }
   | { type: "table"; head: string[]; rows: string[][]; book?: boolean }
   | { type: "figure"; figure: FigureRef; caption?: Rich }
-  | { type: "check"; question: Rich; options: string[]; correct: number; explain: Rich }
+  | { type: "check"; question: Rich; options: Rich[]; correct: number; explain: Rich }
   | { type: "tex"; formula: string };
 
 /** المراحل الثماني الأولى للدرس (دفتر الطالب يُبنى من حقل notebook المستقل). */

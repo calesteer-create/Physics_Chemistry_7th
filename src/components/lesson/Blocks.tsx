@@ -8,10 +8,8 @@ import { AutoTex, TeX, unitTex } from "@/components/math/TeX";
 import { FigureBlock } from "@/components/figures";
 import { InlineCheck } from "./InlineCheck";
 
-type Check = Extract<LessonBlock, { type: "check" }>;
 type Law = Extract<LessonBlock, { type: "law" }>;
-type DisplayBlock = Exclude<LessonBlock, Check | Law>
-  | (Omit<Check, "options"> & { options: ReactNode[] })
+type DisplayBlock = Exclude<LessonBlock, Law>
   | (Omit<Law, "formula"> & { formula: ReactNode });
 
 export function BookBadge() {
@@ -106,10 +104,10 @@ export function BlockRenderer({ block }: { block: DisplayBlock }) {
     }
 
     case "table":
-      return (<div className="overflow-x-auto rounded-xl border border-[var(--color-line)]">{block.book && <div className="p-3 pb-0"><BookBadge /></div>}<table className="tbl"><thead><tr>{block.head.map(h => <th key={h}><AutoTex text={h} /></th>)}</tr></thead><tbody>{block.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}><AutoTex text={cell} /></td>)}</tr>)}</tbody></table></div>);
+      return (<div className="overflow-x-auto rounded-xl border border-[var(--color-line)]">{block.book && <div className="p-3 pb-0"><BookBadge /></div>}<table className="tbl"><thead><tr>{block.head.map(h => <th key={h}><AutoTex text={h} /></th>)}</tr></thead><tbody>{block.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell === "P" || cell === "ρ" ? <TeX>{cell === "ρ" ? String.raw`\rho` : "P"}</TeX> : <AutoTex text={cell} />}</td>)}</tr>)}</tbody></table></div>);
 
     case "figure": return <FigureBlock figure={block.figure} caption={block.caption} />;
-    case "check": return <InlineCheck question={block.question} options={block.options} correct={block.correct} explain={block.explain} />;
+    case "check": return <InlineCheck question={block.question} options={block.options.map((option, i) => <RichText key={i} rich={option} />)} correct={block.correct} explain={block.explain} />;
     case "tex": return <TeX block>{block.formula}</TeX>;
     default: return null;
   }

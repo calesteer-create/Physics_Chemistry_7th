@@ -1,4 +1,5 @@
 import machineStyles from "@/components/figures/simple-machines.module.css";
+import liquidLayout from "@/components/lesson/pressure-in-liquids-layout.module.css";
 import { SimpleMachinesNotebook } from "@/components/lesson/SimpleMachinesNotebook";
 import { SimpleMachinesPlayground } from "@/components/lab/SimpleMachinesPlayground";
 import { SimpleMachinesBookQuestions } from "@/components/lesson/SimpleMachinesBookQuestions";
@@ -239,7 +240,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   });
 
   return (
-    <div className={`container-x py-14 ${lesson.slug === "simple-machines" ? machineStyles.lesson : ""}`}>
+    <div className={`container-x py-14 ${lesson.slug === "simple-machines" ? machineStyles.lesson : ""} ${lesson.slug === "pressure-in-liquids" ? liquidLayout.lesson : ""}`}>
       {/* ترويسة الدرس */}
       <Reveal>
         <div className="card relative overflow-hidden p-8 md:p-10">

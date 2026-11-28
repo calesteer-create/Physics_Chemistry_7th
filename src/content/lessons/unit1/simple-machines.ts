@@ -37,7 +37,7 @@ const check = (
 ): LessonBlock => ({
   type: "check",
   question: machineRich(question),
-  options,
+  options: options.map(t => [{ t }]),
   correct,
   explain: machineRich(explain),
 });

@@ -50,7 +50,7 @@ export function presentOneSupportBlock(block: LessonBlock) {
     case "law": return { ...block, formula: law(block.formula), symbols: block.symbols?.map(s =>
       s.unit === "N" ? { ...s, unit: String.raw`\mathrm{N}` } : s) };
     case "example": return { ...block, steps: block.steps.map(rich), result: block.result && rich(block.result) };
-    case "check": return { ...block, question: rich(block.question), explain: rich(block.explain), options: block.options.map(inline) };
+    case "check": return { ...block, question: rich(block.question), explain: rich(block.explain), options: block.options.map(rich) };
     default: return block;
   }
 }

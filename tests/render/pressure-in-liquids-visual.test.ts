@@ -135,7 +135,8 @@ test("لا تداخل ولا قصّ ولا تمرير أفقي على 1440 و390
     .onlyNarrow { display: none; }
     @media (max-width: 40rem) { .onlyWide { display: none; } .onlyNarrow { display: block; } }
     .mathScroll, .tex-inline, .tex-box { max-width: 100%; overflow-x: auto; overflow-y: hidden; direction: ltr; unicode-bidi: isolate; }
-    .resultTable { width: 100%; table-layout: fixed; }
+    .tableScroll { max-width: 100%; overflow-x: auto; }
+    .resultTable { width: 100%; min-width: 520px; table-layout: fixed; }
     input, select, button { max-width: 100%; }
   `;
   const htmlPath = join(outDir, "index.html");
@@ -195,6 +196,26 @@ test("لا تداخل ولا قصّ ولا تمرير أفقي على 1440 و390
       assert.ok(overflow <= 1, `تمرير أفقي ${overflow}px عند ${width}`);
       assert.deepEqual(await page.locator(".katex-error").allTextContents(), []);
       assert.deepEqual(pageErrors, []);
+
+      // Exercise the running state as well: its jets must not cross any KaTeX reading.
+      const lab = page.locator('[data-lab-id="three-holes"]');
+      await lab.locator('[data-prediction-group] button').last().click();
+      await lab.locator('[data-run-button]').click();
+      const scene = lab.locator('svg[role="img"]:visible');
+      const intersections = await scene.evaluate((svg) => {
+        const jets = [...svg.querySelectorAll('path[d^="M154 "], path[d^="M106 "]')];
+        const labels = [...svg.querySelectorAll('foreignObject')];
+        const found: string[] = [];
+        for (const jet of jets) for (const label of labels) {
+          const a = jet.getBoundingClientRect(), b = label.getBoundingClientRect();
+          if (Math.min(a.right, b.right) > Math.max(a.left, b.left) &&
+              Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top))
+            found.push(label.textContent?.trim() ?? "");
+        }
+        return found;
+      });
+      assert.deepEqual(intersections, [], `فوّارة تتداخل مع قراءة عند ${width}`);
+      await lab.locator('[data-reset-button]').click();
 
       if (width === 1440) {
         await page.evaluate(() => window.scrollTo(0, 0));

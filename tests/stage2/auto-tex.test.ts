@@ -180,3 +180,20 @@ test("تغطية: كل نصّ محتوى يحمل نمط وحدة أو معاد�
   }
   assert.ok(checked >= 5, `expected >=5 isolated texts, got ${checked}`);
 });
+
+test("وحدات الضغط والطاقة لا تغيّر الكلمات العادية", () => {
+  for (const [input, expected] of [
+    ["100 Pa", "100\\,\\text{Pa}"],
+    ["760 mmHg", "760\\,\\text{mmHg}"],
+    ["1 atm", "1\\,\\text{atm}"],
+    ["2 rad", "2\\,\\text{rad}"],
+    ["20 J", "20\\,\\text{J}"],
+    ["50 W", "50\\,\\text{W}"],
+  ]) {
+    assert.deepEqual(texOf(input), [expected], input);
+    assertKatex(expected, input);
+  }
+  for (const input of ["Pascal mmHgg atom radish", "SI", "كلمات عربية عادية"]) {
+    assert.deepEqual(splitAutoTex(input), [{ type: "text", value: input }]);
+  }
+});

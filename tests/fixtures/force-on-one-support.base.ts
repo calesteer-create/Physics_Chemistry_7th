@@ -1,6 +1,10 @@
-import type { Lesson } from "@/content/types";
+import type { Lesson, LessonBlock } from "@/content/types";
 
-export const forceOnOneSupportLesson: Lesson = {
+// Historical fixture retains the original string-based check options.
+type LegacyCheck = Omit<Extract<LessonBlock, { type: "check" }>, "options"> & { options: string[] };
+type LegacyLesson = Omit<Lesson, "stages"> & { stages: (Omit<Lesson["stages"][number], "blocks"> & { blocks: (Exclude<LessonBlock, { type: "check" }> | LegacyCheck)[] })[] };
+
+export const forceOnOneSupportLesson: LegacyLesson = {
   slug: "forces-on-one-support",
   unitSlug: "unit-1",
   number: "الدرس الثالث",
