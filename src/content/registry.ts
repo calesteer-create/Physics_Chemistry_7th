@@ -7,13 +7,14 @@ import { forceOnOneSupportLesson } from "./lessons/unit1/force-on-one-support";
 import { workAndPowerLesson } from "./lessons/unit1/work-and-power";
 import { pressureLesson } from "./lessons/unit2/pressure";
 import { pressureInLiquidsLesson } from "./lessons/unit2/pressure-in-liquids";
+import { atomLesson } from "./lessons/unit4/atom";
 
 /**
  * السجل المركزي للمحتوى.
  * تُضاف الدروس المنهجية هنا بعد ورود صور الكتاب المدرسي واعتمادها.
  */
 
-const LESSONS: Lesson[] = [orientationLesson, motionAndRestLesson, forceAndMotionLesson, forceOnOneSupportLesson, workAndPowerLesson, simpleMachinesLesson, pressureLesson, pressureInLiquidsLesson];
+const LESSONS: Lesson[] = [orientationLesson, motionAndRestLesson, forceAndMotionLesson, forceOnOneSupportLesson, workAndPowerLesson, simpleMachinesLesson, pressureLesson, pressureInLiquidsLesson, atomLesson];
 
 export const units: Unit[] = [
   {
@@ -60,9 +61,9 @@ export const units: Unit[] = [
     title: "المادة والطاقة",
     description: "الذرّة، العناصر والمركبات، الأمواج الصوتية، ومشروع الحافظة الحرارية للسائل.",
     order: 4,
-    status: "pending",
+    status: "active",
     lessons: [
-      { slug: "atom", title: "الذرّة", status: "pending" },
+      { slug: "atom", title: "الذرّة", status: "published" },
       { slug: "elements-and-compounds", title: "العناصر والمركبات", status: "pending" },
       { slug: "sound-waves", title: "الأمواج الصوتية", status: "pending" },
       { slug: "thermal-container-project", title: "مشروع الحافظة الحرارية للسائل", status: "pending" },

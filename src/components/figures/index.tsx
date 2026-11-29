@@ -72,6 +72,7 @@ import {
   LiquidGraphFigure,
 } from "./liquid-pressure-figures";
 import type { ReactNode } from "react";
+import { ATOM_FIGURES } from "./atom-figures";
 
 /**
  * مكتبة الرسومات الرقمية المعاد إنتاجها.
@@ -189,6 +190,7 @@ const FIGURES: Record<string, () => ReactElement> = {
   "liquid-pressure-applications": LiquidApplicationsFigure,
   "liquid-pressure-book-question": BookQuestionFigure,
   "liquid-pressure-graph": LiquidGraphFigure,
+  ...ATOM_FIGURES,
 };
 
 // رسوم محسّنة للشرح فقط؛ لا تدخل سجل رسوم دفتر الطالب.

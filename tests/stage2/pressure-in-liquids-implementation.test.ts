@@ -45,7 +45,7 @@ test("الدرس منشور ومرئي في الوحدة الثانية، وال
   assert.equal(unit2?.lessons.find((l) => l.slug === "pressure-in-liquids")?.status, "published");
   assert.equal(unit2?.lessons.find((l) => l.slug === "archimedes-buoyancy")?.status, "pending");
   assert.equal(getLesson("archimedes-buoyancy"), undefined);
-  assert.equal(listLessons().filter((l) => l.status === "published").length, 8);
+  assert.equal(listLessons().filter((l) => l.status === "published").length, 9);
   assert.ok(read("CONTENT_INDEX.md").includes("الضغط في السوائل (`pressure-in-liquids`)"));
   assert.ok(read("src/app/quizzes/page.tsx").includes('id:"quiz-pressure-in-liquids-7"'));
 });
@@ -59,7 +59,11 @@ test("الدفتر المعتمد حرفي وبصمته وخط الأساس ال
   const checksum = read("docs/review/pressure-in-liquids/approved/notebook.sha256");
   assert.ok(checksum.includes(FINGERPRINT));
   const baseline = read("tests/stage2/notebook-invariance.test.ts");
-  assert.equal(count(baseline, /"[^"]+": "[a-f0-9]{64}"/g), 8, "يجب أن تكون خطوط الأساس 8: 7 قديمة + سطر واحد جديد");
+  assert.equal(
+    count(baseline, /"[^"]+": "[a-f0-9]{64}"/g),
+    9,
+    "خطوط الأساس 9: 7 قديمة + «الضغط في السوائل» + «الذرّة» (سطر جديد لكل درس منشور)",
+  );
   for (const old of [
     "22b525b055dbcb43383b83911e8aa43cdcb7d994b9c479ee053b83dc79f7c402",
     "768aa060284dac364475e3baccdb5110810db7c3fc4a0816cb505608726f7f3b",
