@@ -45,7 +45,21 @@ test("الدرس منشور ومرئي في الوحدة الثانية، وال
   assert.equal(unit2?.lessons.find((l) => l.slug === "pressure-in-liquids")?.status, "published");
   assert.equal(unit2?.lessons.find((l) => l.slug === "archimedes-buoyancy")?.status, "pending");
   assert.equal(getLesson("archimedes-buoyancy"), undefined);
-  assert.equal(listLessons().filter((l) => l.status === "published").length, 9);
+  // لا نفترض عدداً مطلقاً للدروس المنشورة في المشروع (يكبر مع كل درس جديد)؛
+  // نتحقق فقط من أن هذا الدرس منشور ومسجّل في وحدته، وأن جيرانه لم يتغيّروا.
+  assert.ok(
+    listLessons().some((l) => l.slug === "pressure-in-liquids" && l.status === "published"),
+    "الدرس غير موجود في قائمة الدروس المنشورة",
+  );
+  assert.equal(
+    units.flatMap((u) => u.lessons).filter((l) => l.slug === "pressure-in-liquids" && l.status === "published").length,
+    1,
+    "الدرس يجب أن يكون منشوراً في وحدة واحدة فقط",
+  );
+  assert.ok(
+    listLessons().filter((l) => l.status === "published").length >= 2,
+    "عدد الدروس المنشورة غير منطقي",
+  );
   assert.ok(read("CONTENT_INDEX.md").includes("الضغط في السوائل (`pressure-in-liquids`)"));
   assert.ok(read("src/app/quizzes/page.tsx").includes('id:"quiz-pressure-in-liquids-7"'));
 });
@@ -59,11 +73,17 @@ test("الدفتر المعتمد حرفي وبصمته وخط الأساس ال
   const checksum = read("docs/review/pressure-in-liquids/approved/notebook.sha256");
   assert.ok(checksum.includes(FINGERPRINT));
   const baseline = read("tests/stage2/notebook-invariance.test.ts");
-  assert.equal(
-    count(baseline, /"[^"]+": "[a-f0-9]{64}"/g),
-    9,
-    "خطوط الأساس 9: 7 قديمة + «الضغط في السوائل» + «الذرّة» (سطر جديد لكل درس منشور)",
-  );
+  // خط الأساس لا يحمل عدداً مطلقاً (يكبر مع كل درس جديد): نتحقق من وجود سطر
+  // هذا الدرس، ومن أن كل درس منشور له سطر، وأنه لا سطر مكرر.
+  assert.ok(/\n  "pressure-in-liquids": "[a-f0-9]{64}",/.test(baseline), "سطر خط أساس الضغط في السوائل مفقود");
+  const baselineHashes = [...baseline.matchAll(/"[^"]+": "([a-f0-9]{64})"/g)].map((m) => m[1]);
+  assert.equal(new Set(baselineHashes).size, baselineHashes.length, "سطر بصمة مكرر في خط الأساس");
+  for (const published of listLessons().filter((l) => l.status === "published")) {
+    assert.ok(
+      baseline.includes(`"${published.slug}":`),
+      `الدرس المنشور بلا خط أساس: ${published.slug}`,
+    );
+  }
   for (const old of [
     "22b525b055dbcb43383b83911e8aa43cdcb7d994b9c479ee053b83dc79f7c402",
     "768aa060284dac364475e3baccdb5110810db7c3fc4a0816cb505608726f7f3b",

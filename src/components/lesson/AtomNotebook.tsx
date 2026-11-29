@@ -127,7 +127,7 @@ export function AtomNotebook() {
   return (
     <article
       data-approved-notebook="atom"
-      data-notebook-sha256="f22be04f288e50eae0447a63351145f5d90318cafc1bd3c9f8b2d277ad6a0840"
+      data-notebook-sha256="3139a1855f2ffe21f82d5f3ed13046ef2e54c412a2e56d85eb65e669bfc533b9"
       className={`${styles.scope} ${styles.paper}`}
       lang="ar"
       dir="rtl"

@@ -79,7 +79,7 @@ test("صفحة الدرس تعرض المراحل التسع والدفتر ال
   const notebookHtml = renderToStaticMarkup(h(AtomNotebook));
   assert.ok(notebookHtml.includes('data-approved-notebook="atom"'));
   assert.ok(notebookHtml.includes("الدرس الأول: الذرّة"));
-  assert.ok(notebookHtml.includes("f22be04f288e50eae0447a63351145f5d90318cafc1bd3c9f8b2d277ad6a0840"));
+  assert.ok(notebookHtml.includes("3139a1855f2ffe21f82d5f3ed13046ef2e54c412a2e56d85eb65e669bfc533b9"));
   assert.equal(getLesson("atom")?.quizId, "quiz-atom-8");
 });
 

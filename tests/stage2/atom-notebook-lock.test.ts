@@ -29,8 +29,8 @@ const CHECKSUM = new URL("../../docs/review/atom/approved/notebook.sha256", impo
 const PROTECTED_BASELINES = new URL("./notebook-invariance.test.ts", import.meta.url);
 
 /** SHA-256 لبايتات UTF-8 للملف المعتمد، بما فيه سطر جديد ختامي واحد. */
-const APPROVED_SHA256 = "f22be04f288e50eae0447a63351145f5d90318cafc1bd3c9f8b2d277ad6a0840";
-const APPROVED_BYTES = 12684;
+const APPROVED_SHA256 = "3139a1855f2ffe21f82d5f3ed13046ef2e54c412a2e56d85eb65e669bfc533b9";
+const APPROVED_BYTES = 12686;
 
 /** عناوين الأقسام الستة عشر بترتيبها المعتمد — تُقفل البنية أيضاً لا النص وحده. */
 const SECTION_HEADINGS = [
@@ -113,9 +113,13 @@ test("القرارات الملزمة مثبّتة داخل النص المقف�
     raw.includes("والعدد الكلي $A$ يمثّل مجموع عدد البروتونات والنيوترونات في النواة"),
     "تعريف العدد الكلي في الخلاصة تغيّر",
   );
-  // توحيد التسمية مع بيان تسمية ص 123.
+  // توحيد التسمية مع بيان تسمية ص 123، مع إغلاق علامة الاقتباس العربية.
   assert.ok(raw.includes("«العدد الكتلي»"), "بيان تسمية ص 123 مفقود");
-  assert.ok(raw.includes("«العدد الكلي $A$"), "التسمية الموحّدة مفقودة");
+  assert.ok(raw.includes("«العدد الكلي $A$»"), "التسمية الموحّدة مفقودة أو بلا علامة اقتباس ختامية");
+  assert.ok(
+    !raw.includes("«العدد الكلي $A$."),
+    "علامة الاقتباس العربية الختامية مفقودة في توضيح تسمية العدد الكلي",
+  );
   assert.ok(raw.includes("لا يوجد تغيير في المضمون العلمي") || raw.includes("المقصود بهما الكمية نفسها"));
   // القيم الوحيدة المسموحة من الكتاب.
   assert.ok(raw.includes("$\\dfrac{1}{100000}$"), "نسبة أبعاد النواة مفقودة");

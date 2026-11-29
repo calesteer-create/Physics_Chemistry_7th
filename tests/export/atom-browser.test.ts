@@ -23,7 +23,7 @@ const OUT = join(ROOT, "out");
 const BASE = "/Physics_Chemistry_7th";
 const SHOTS = join(ROOT, "docs/review/atom/screenshots");
 const AL_LIB = "/tmp/al2023/lib";
-const NOTEBOOK_SHA = "f22be04f288e50eae0447a63351145f5d90318cafc1bd3c9f8b2d277ad6a0840";
+const NOTEBOOK_SHA = "3139a1855f2ffe21f82d5f3ed13046ef2e54c412a2e56d85eb65e669bfc533b9";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -110,7 +110,34 @@ test("صفحتا الدرس والاختبار تعملان في التصدير 
         await openStage("المختبر التفاعلي");
         const cutting = page.locator('[data-atom-lab="cutting"]');
         await cutting.waitFor();
-        await cutting.locator('[data-prediction-group="cutting"] button').nth(1).click();
+        // الخيار الصحيح الوحيد هو «فكرة الذرّة»؛ والخيار الذي يقول إن السكين
+        // تصل إلى الذرّات موسوم خطأً، ولا يُعرض كتوقّع مقبول.
+        const cutChoices = cutting.locator("[data-cut-choice]");
+        assert.equal(await cutChoices.count(), 3, "خيارات التقطيع ليست ثلاثة");
+        const correctIds = await cutting.locator('[data-cut-correct="true"]').evaluateAll(
+          (nodes) => nodes.map((node) => node.getAttribute("data-cut-choice")),
+        );
+        assert.deepEqual(correctIds, ["idea"], "الإجابة الصحيحة للتقطيع ليست خيار «فكرة الذرّة»");
+        const reachLabel = await cutting
+          .locator('[data-cut-choice="reaches"]')
+          .innerText();
+        assert.ok(
+          reachLabel.includes("تصل إلى الذرّات"),
+          "خيار الخطأ الصريح لم يبقَ ظاهراً للتشخيص",
+        );
+        // اختيار الخيار الخطأ يعطي تغذية راجعة تحذيرية تنفي وصول السكين إلى الذرّات.
+        await cutting.locator('[data-cut-choice="reaches"]').click();
+        const wrongFeedback = await cutting.locator("[data-cut-feedback]").innerText();
+        assert.equal(
+          await cutting.locator("[data-cut-feedback]").getAttribute("data-cut-feedback"),
+          "wrong",
+          "الخيار المضلّل لا يُصنَّف خطأً",
+        );
+        assert.ok(
+          wrongFeedback.includes("السكين لا تصل إلى الذرّات") ||
+            wrongFeedback.includes("لا تصل إلى الذرّات"),
+          "تغذية الخيار الخطأ لا تنفي وصول السكين إلى الذرّات",
+        );
         for (let i = 0; i < 3; i++) await cutting.locator("[data-cut-button]").click();
         assert.equal(
           await cutting.locator("[data-cut-pieces]").first().getAttribute("data-cut-pieces"),

@@ -26,9 +26,9 @@ const baseline: Record<string, string> = {
   "pressure": "768aa060284dac364475e3baccdb5110810db7c3fc4a0816cb505608726f7f3b",
   "pressure-in-liquids": "44edfe6994369bc62af1708543fb27b583fba2e897c5df267052d7da2d3b13fd",
   // الوحدة الرابعة، الدرس الأول «الذرّة» — خط أساس جديد من النص المعتمد المقفل
-  // (بصمة الملف: f22be04f288e50eae0447a63351145f5d90318cafc1bd3c9f8b2d277ad6a0840)،
+  // (بصمة الملف: 3139a1855f2ffe21f82d5f3ed13046ef2e54c412a2e56d85eb65e669bfc533b9)،
   // ولم تُمسّ خطوط الأساس الثمانية السابقة.
-  "atom": "8d12f0ef616a4de59c6a8ed5531aa233152f40b0b8b24ef4e6fd8ef14c2dffca",
+  "atom": "ba2082bb279fb86e4d56d747294d6223457af9c9dc0051112e37cd6d88ee39c2",
 };
 
 test("محتوى دفتر الطالب وبنيته وترتيبه مطابق لخط الأساس المعتمد", () => {

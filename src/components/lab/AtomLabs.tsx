@@ -90,11 +90,39 @@ function Assumptions({ items }: { items: readonly string[] }) {
    L1 — مختبر التقطيع وفكرة الذرّة
    ═══════════════════════════════════════════════════════════════ */
 
+/**
+ * خيارات التوقّع في مختبر التقطيع.
+ *
+ * قاعدة علمية مثبَّتة: التقطيع الحقيقي يفصل قطعاً من المادة، ولا يصل إلى الذرّات
+ * ولا «يتوقّف عندها»؛ وفكرة الذرّة مفهوم نصل إليه بالسؤال والتجربة الفكرية
+ * وتعريف الصفحة 124. لذلك الإجابة الصحيحة هي الخيار `idea` وحدها، والخيار
+ * `reaches` خطأ صريح يُعرض للتشخيص لا للتصديق.
+ */
+const CUTTING_ANSWER_ID = "idea" as const;
+
 const CUTTING_CHOICES = [
-  { id: "never", label: "يمكن الاستمرار بلا نهاية، ولا نصل إلى قطعة بلا حجم." },
-  { id: "stop", label: "يتوقّف التقطيع عند أصغر جزء من المادة، وهو الذرّة." },
-  { id: "nothing", label: "بعد خطوات قليلة لا يبقى شيء في اليد." },
+  {
+    id: "idea",
+    label:
+      "التقطيع الحقيقي يفصل قطعاً من المادة، أما فكرة الذرّة فهي مفهوم نصل إليه بالسؤال والتجربة الفكرية، لا بالتقطيع الفعلي.",
+  },
+  {
+    id: "reaches",
+    label: "السكين تصل إلى الذرّات ويتوقّف التقطيع عندها؛ لأن الذرّة أصغر جزء في المادة.",
+  },
+  {
+    id: "nothing",
+    label: "بعد خطوات قليلة لا يبقى شيء في اليد، ولا توجد قطع أصغر من ذلك.",
+  },
 ] as const;
+
+const CUTTING_FEEDBACK: Record<string, string> = {
+  idea: "إجابة دقيقة: التقطيع الحقيقي يفصل قطعاً من المادة فقط، ولا يصل إلى الذرّات. أما الذرّة فهي مفهوم علمي نصل إليه بالسؤال والتجربة الفكرية وتعريف الصفحة 124، لا بالأداة. واصل التقطيع وشاهد عدد القطع، ثم افتح لوحة «فكرة الذرّة».",
+  reaches:
+    "هذه هي الصياغة التي ينبغي الحذر منها: السكين لا تصل إلى الذرّات ولا تتوقّف عندها؛ فهي تفصل قطعاً من المادة، وتبقى أصغر قطعة ملموسة أكبر من الذرّة بكثير. وفكرة الذرّة مفهوم نصل إليه بالسؤال والتجربة الفكرية (ص 124).",
+  nothing:
+    "غير دقيق: القطع تبقى موجودة وإن صغرت، لكنها لا تصل إلى الذرّات. التقطيع الحقيقي يفصل قطعاً من المادة، وفكرة الذرّة مفهوم نصل إليه بالسؤال والتجربة الفكرية (ص 124).",
+};
 
 function WedgeShape({ cx, cy, r, rotate }: { cx: number; cy: number; r: number; rotate: number }) {
   return (
@@ -197,7 +225,7 @@ function CuttingLab() {
           <div className={styles.predict} data-prediction-group="cutting">
             {CUTTING_CHOICES.map((option) => {
               const selected = prediction === option.id;
-              const correct = option.id === "stop";
+              const correct = option.id === CUTTING_ANSWER_ID;
               const className = [
                 styles.choice,
                 selected ? (correct ? styles.choiceCorrect : styles.choiceWrong) : "",
@@ -210,6 +238,8 @@ function CuttingLab() {
                   type="button"
                   className={className}
                   aria-pressed={selected}
+                  data-cut-choice={option.id}
+                  data-cut-correct={correct ? "true" : "false"}
                   disabled={prediction !== null}
                   onClick={() => setPrediction(option.id)}
                 >
@@ -220,10 +250,11 @@ function CuttingLab() {
             })}
           </div>
           {prediction !== null && (
-            <div className={`${styles.feedback} ${prediction === "stop" ? "" : styles.feedbackWarn}`}>
-              {prediction === "stop"
-                ? "توقّعك متوافق مع تعريف الصفحة 124: الذرّة أصغر جزء من المادة يحمل خصائص العنصر النقي. لكن انتبه: هذا لا يعني أن السكين تصل إلى الذرّات؛ تابع لوحة «فكرة الذرّة»."
-                : "التجربة تعطي عددًا كبيرًا من القطع، لكن انتبه إلى الفرق: التقطيع الحقيقي لا يصل إلى الذرّات. افتح لوحة «فكرة الذرّة» لترى الفرق بين ما تفعله الأداة وما تعنيه فكرة الذرّة."}
+            <div
+              className={`${styles.feedback} ${prediction === CUTTING_ANSWER_ID ? "" : styles.feedbackWarn}`}
+              data-cut-feedback={prediction === CUTTING_ANSWER_ID ? "correct" : "wrong"}
+            >
+              {CUTTING_FEEDBACK[prediction] ?? ""}
             </div>
           )}
 
