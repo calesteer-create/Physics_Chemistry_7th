@@ -37,7 +37,6 @@ const T = {
   rNucleus: String.raw`r_{\mathrm{nucleus}}`,
   rAtom: String.raw`r_{\mathrm{atom}}`,
   ratioLaw: String.raw`r_{\mathrm{nucleus}}=\dfrac{1}{100000}\,r_{\mathrm{atom}}`,
-  times: String.raw`1860`,
   approx: String.raw`\approx`,
   carbonSymbol: String.raw`{}^{12}_{6}\mathrm{C}`,
   genericSymbol: String.raw`{}^{A}_{Z}\mathrm{X}`,
@@ -594,6 +593,7 @@ export function AtomScaleFigure() {
 /* ═══════════════ ٦) كتلة الذرّة — ص 124 و127 ═══════════════ */
 
 export function AtomMassFigure() {
+  /** صفّ جسيم في النسخة العريضة: رمز + كتلة نسبية + تسمية واحدة إلى يسار الشريط. */
   const row = (y: number, word: string, color: string, barWidth: number, note: string, glyph: ReactNode) => (
     <g>
       {glyph}
@@ -616,14 +616,12 @@ export function AtomMassFigure() {
           <Title w={760} text="كتلة الذرّة (ص 124 و127)" size={19} />
           {row(112, "بروتون", C.proton, 236, "كتلة كبيرة نسبياً", <NucleonGlyph at={[296, 112]} kind="proton" r={8} />)}
           {row(160, "نيوترون", C.neutronDark, 232, "كتلته ≈ كتلة البروتون", <NucleonGlyph at={[296, 160]} kind="neutron" r={8} />)}
-          <g>
-            <ElectronGlyph at={[296, 208]} r={5.6} />
-            <ArabicLabel at={[350, 213]} text="إلكترون" size={14} anchor="end" color={C.electronDark} weight={900} />
-            <rect x={362} y={205} width={3} height={6} rx={1} fill={C.electronDark} />
-            <ArabicLabel at={[378, 213]} text="أصغر بحدود 1860 مرة من كتلة البروتون والنيوترون" size={12} anchor="start" color={C.ink2} weight={750} />
-          </g>
-          <line x1={362} y1={236} x2={598} y2={236} stroke={C.guide} strokeWidth={1.3} strokeDasharray="5 4" />
-          <Label at={[664, 236]} tex={T.times} size={15} width={90} color={C.gold} />
+          {/* الإلكترون: الشريط رمزي فقط (الكتلة أصغر من أن تُقاس بالأشرطة نفسها)،
+              والمعلومة مكتوبة مرة واحدة في تسمية واحدة بجانبه. */}
+          <ElectronGlyph at={[296, 208]} r={5.6} />
+          <ArabicLabel at={[350, 213]} text="إلكترون" size={14} anchor="end" color={C.electronDark} weight={900} />
+          <rect x={362} y={205} width={3} height={6} rx={1} fill={C.electronDark} />
+          <ArabicLabel at={[378, 213]} text="أصغر بحدود 1860 مرة من كتلة البروتون والنيوترون" size={12} anchor="start" color={C.ink2} weight={750} />
           <rect x={148} y={270} width={588} height={62} rx={12} fill="#ffffff" stroke={C.green} strokeWidth={1.5} />
           <ArabicLabel at={[722, 294]} text="تُهمَل كتلة الإلكترونات لصغرها، وتتمثّل كتلة الذرّة بكتلة النواة." size={13} anchor="end" color={C.green} weight={900} />
           <ArabicLabel at={[722, 318]} text="كتلة الذرّة تتحدّد بعدد البروتونات وعدد النيوترونات (ص 127)." size={12} anchor="end" color={C.ink2} weight={750} />

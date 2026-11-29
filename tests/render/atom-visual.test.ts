@@ -103,6 +103,28 @@ test("الرسوم الثماني تُصيَّر بنسختين وبلا أخط�
   }
 });
 
+test("رسم كتلة الذرّة: الرقم 1860 مرة واحدة في كل نسخة، والهاتفية دون تغيير", () => {
+  // اللوحة العريضة ثمّ الهاتفية، بترتيب `Dual` (wide أولًا).
+  const [wide, narrow] = renderToStaticMarkup(h(AtomMassFigure)).split("<svg").slice(1, 3);
+  // النصّ المرئي فقط: تُستثنى عناصر الوصف لسهولة الوصول (`title`/`desc`) لأنّ
+  // وصف اللوحة يذكر المقارنة نفسها ولا يُرى داخل الرسم.
+  const visible = (markup: string) => markup.replace(/<(title|desc)>[\s\S]*?<\/\1>/g, "");
+  const count1860 = (markup: string) => visible(markup).split("1860").length - 1;
+  // النسخة العريضة: الرقم في التسمية الواحدة المرافقة للإلكترون فقط،
+  // ولا لفظ TeX منفصل يعيده بجانبها.
+  assert.equal(count1860(wide), 1, "الرقم 1860 مكرّر أو مفقود في النسخة العريضة");
+  assert.ok(wide.includes("أصغر بحدود 1860 مرة من كتلة البروتون والنيوترون"), "تفسير الكتلة مفقود");
+  assert.ok(!wide.includes("كتلة كبيرة نسبياً</span>1860"), "بقي رقم منفصل بجانب التسمية");
+  // النسخة الهاتفية: تسمية واحدة أصلًا، لم تُمسّ.
+  assert.equal(count1860(narrow), 1, "النسخة الهاتفية تغيّرت");
+  assert.ok(narrow.includes("إلكترون — أصغر بحدود 1860 مرة"), "تسمية الهاتف تغيّرت");
+  // المعلومة العلمية باقية في النسختين.
+  for (const markup of [wide, narrow]) {
+    assert.ok(markup.includes("تتمثّل كتلة الذرّة بكتلة النواة") || markup.includes("وتتمثّل كتلة الذرّة بكتلة النواة"),
+      "استنتاج كتلة الذرّة مفقود");
+  }
+});
+
 test("لا تداخل ولا قصّ ولا تمرير أفقي على 1440 و390 و320", { timeout: 480_000 }, async () => {
   ensureBrowserLibs();
   mkdirSync(SHOTS, { recursive: true });
