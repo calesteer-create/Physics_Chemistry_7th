@@ -1,12 +1,4 @@
-/**
- * فحص متصفح حقيقي على التصدير الثابت المنشور لدرس «الذرّة».
- *
- * يُشغَّل بعد `npm run build` عبر `npm run test:export`: يبدأ خادماً ثابتاً
- * محلياً يخدم مجلد `out/` تحت `basePath`، ثم يزور صفحة الدرس وصفحة الاختبار
- * على 1440 و390 و320، ويتحقق من المراحل والدفتر المعتمد (نصّه وصيغه وبصمته)
- * والمختبرَين والتفاعل، ومن عدم كشف الإجابات قبل التسليم، ويحفظ لقطات فعلية
- * داخل `docs/review/atom/screenshots`.
- */
+/** فحص التصدير الحقيقي لدرس العناصر والمركّبات على الحاسوب والهاتف. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -23,6 +15,7 @@ const OUT = join(ROOT, "out");
 const BASE = "/Physics_Chemistry_7th";
 
 const AL_LIB = "/tmp/al2023/lib";
+const SHOTS = process.env.ELEMENTS_SCREENSHOTS_DIR;
 
 
 const TYPES: Record<string, string> = {
@@ -83,6 +76,7 @@ test("العناصر والمركّبات: تصدير، تنقل، مختبر، 
       const browser = await chromium.launch({executablePath: await cm.executablePath(), args: cm.args, headless:true});
       try {
       const page = await browser.newPage({viewport:{width,height:900}});
+      await page.addInitScript({content:"globalThis.__name = (fn) => fn;"});
       const errors:string[]=[]; page.on("pageerror", e => errors.push(e.message));
       await page.goto(`${url}/units/unit-4/`,{waitUntil:"networkidle"});
       assert.equal(await page.locator('a[href$="/lessons/elements-and-compounds/"]').count(),1);
@@ -91,6 +85,38 @@ test("العناصر والمركّبات: تصدير، تنقل، مختبر، 
       await page.goto(`${url}/lessons/elements-and-compounds/`,{waitUntil:"networkidle"});
       assert.ok(await page.getByRole('link',{name:'الدرس السابق: الذرّة'}).count());
       assert.ok(await page.getByRole('link',{name:'العودة إلى الوحدة الرابعة'}).count());
+      const capture = async (selector: string, name: string) => {
+        if (!SHOTS) return;
+        mkdirSync(SHOTS, { recursive: true });
+        await page.locator(selector).first().screenshot({path:join(SHOTS, `${name}-${width}.png`)});
+      };
+      const auditContrast = async (selector: string) => {
+        const failures = await page.locator(selector).evaluateAll(roots => {
+          const parse=(s:string)=>{const n=s.match(/[\d.]+/g)?.map(Number) ?? [];return n.length>=3 ? [n[0],n[1],n[2],n[3] ?? 1] : [0,0,0,0];};
+          const luminance=(v:number[])=>v.slice(0,3).map(x=>x/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[0.2126,0.7152,0.0722][i],0);
+          const ratio=(a:number[], b:number[])=>{const x=luminance(a), y=luminance(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+          const failures:string[]=[];
+          for(const root of roots) {
+            for(const el of root.querySelectorAll<HTMLElement>('figcaption,p,strong,div')) {
+              if(el.closest('svg') || !Array.from(el.childNodes).some(n=>n.nodeType===Node.TEXT_NODE && n.textContent?.trim())) continue;
+              const fg=parse(getComputedStyle(el).color);
+              let ancestor:Element|null=el, bg=[255,255,255,1];
+              while(ancestor) { const c=parse(getComputedStyle(ancestor).backgroundColor); if(c[3]>=0.99) {bg=c;break;} ancestor=ancestor.parentElement; }
+              const value=ratio(fg,bg); if(value<4.5) failures.push(`${el.textContent?.trim().slice(0,40)}: ${value.toFixed(2)}`);
+              const rect=el.getBoundingClientRect(), outer=root.getBoundingClientRect();
+              if(rect.left<outer.left-1||rect.right>outer.right+1||el.scrollWidth>el.clientWidth+1) failures.push(`نص خارج الرسم: ${el.textContent?.slice(0,40)}`);
+            }
+            for(const group of root.querySelectorAll('svg g')) {
+              const circle=group.querySelector('circle'), label=group.querySelector('foreignObject div');
+              if(!circle||!label) continue;
+              const value=ratio(parse(getComputedStyle(label).color),parse(getComputedStyle(circle).fill));
+              if(value<4.5) failures.push(`رمز الذرّة ${label.textContent}: ${value.toFixed(2)}`);
+            }
+          }
+          return failures;
+        });
+        assert.deepEqual(failures, [], `${width} contrast or label overflow: ${selector}`);
+      };
       const titles=["التهيئة والاستكشاف","اكتشف المفهوم","الشرح التفصيلي","المختبر التفاعلي","افهم وتحقق","طبّق ما تعلمته","اختبر نفسك","مراجعة الدرس","دفتر الطالب"];
       for (let i=0;i<titles.length;i++) {
         if (width >= 1024) await page.locator('nav[aria-label="مراحل الدرس"] button').nth(i).click();
@@ -107,6 +133,17 @@ test("العناصر والمركّبات: تصدير، تنقل، مختبر، 
         assert.equal(problems.raw,false,`${width} ${titles[i]} raw TeX`);
         assert.equal(problems.katex,0,`${width} ${titles[i]} KaTeX errors`);
         assert.deepEqual(problems.badMath,[],`${width} ${titles[i]} formula direction or clipping`);
+        if(i===1) {
+          await auditContrast('[data-elements-figure="experiment"] figure');
+          const gasLabels = await page.locator('[data-elements-figure="experiment"] foreignObject').evaluateAll(nodes=>nodes.map(node=>{
+            const letter=node.querySelector('.mathrm')?.getBoundingClientRect();
+            const sub=node.querySelector('.msupsub .mord')?.getBoundingClientRect();
+            const inner=node.querySelector('div');
+            return !!letter && !!sub && !!inner && getComputedStyle(inner).direction==='ltr' && letter.left<sub.left && sub.top>letter.top;
+          }));
+          assert.deepEqual(gasLabels,[true,true],`${width}: اتجاه رمزي غازي التجربة`);
+          await capture('[data-elements-figure="experiment"]', 'experiment');
+        }
         if(i===2) {
           assert.equal(await page.locator('[data-material-figure]').count(),9);
           const geometry=await page.locator('[data-material-figure] svg').evaluateAll(svgs=>svgs.flatMap(svg=>{
@@ -128,6 +165,9 @@ test("العناصر والمركّبات: تصدير، تنقل، مختبر، 
             return {ltr:css.direction==='ltr' && css.unicodeBidi==='isolate',ordered:!!(h&&o&&n&&h.left<n.left&&n.left<o.left&&n.top>h.top)};
           });
           assert.ok(visual.ltr && visual.ordered, `${width}: ترتيب H₂O البصري وعزل اتجاهه`);
+          await auditContrast('[data-material-figure], [data-elements-figure="formula"]');
+          await capture('[data-material-figure="carbon-dioxide"]', 'material');
+          await capture('[data-elements-figure="formula"]', 'formula');
           await page.screenshot({path:`/tmp/elements-explain-${width}.png`,fullPage:true});
         }
         if(i===3) {
@@ -142,6 +182,10 @@ test("العناصر والمركّبات: تصدير، تنقل، مختبر، 
           await lab.locator('select').nth(1).selectOption('ozone');
           assert.equal(await lab.locator('[data-material-figure="ozone"]').count(),1);
           await page.screenshot({path:`/tmp/elements-lab-${width}.png`,fullPage:true});
+        }
+        if(i===7) {
+          await auditContrast('[data-elements-figure="concept-map"]');
+          await capture('[data-elements-figure="concept-map"]', 'concept-map');
         }
         if(i===8) {
           const notebook=page.locator('[data-approved-notebook="elements-and-compounds"]');
