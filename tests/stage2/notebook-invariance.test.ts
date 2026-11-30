@@ -29,6 +29,7 @@ const baseline: Record<string, string> = {
   // (بصمة الملف: 3139a1855f2ffe21f82d5f3ed13046ef2e54c412a2e56d85eb65e669bfc533b9)،
   // ولم تُمسّ خطوط الأساس الثمانية السابقة.
   "atom": "ba2082bb279fb86e4d56d747294d6223457af9c9dc0051112e37cd6d88ee39c2",
+  "elements-and-compounds": "4ac14e03cd62f705cc6417fe725aa55b9b3944c20a63375bc0edfc0e85e0cbad",
 };
 
 test("محتوى دفتر الطالب وبنيته وترتيبه مطابق لخط الأساس المعتمد", () => {

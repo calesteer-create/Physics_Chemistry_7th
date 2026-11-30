@@ -18,8 +18,10 @@ export interface StageNavItem {
 export function LessonShell({
   stages,
   children,
+  compactNav = false,
 }: {
   stages: StageNavItem[];
+  compactNav?: boolean;
   /** يجب أن يكون children مصفوفة عناصر بنفس ترتيب stages */
   children: ReactNode;
 }) {
@@ -88,7 +90,7 @@ export function LessonShell({
           </div>
 
           {/* أزرار التنقل */}
-          <div className="mt-10 flex items-center justify-between gap-4 rounded-2xl border border-[var(--color-line)] bg-[rgba(6,14,30,0.4)] px-6 py-5">
+          <div className={`mt-10 flex items-center justify-between gap-4 rounded-2xl border border-[var(--color-line)] bg-[rgba(6,14,30,0.4)] px-6 py-5 ${compactNav ? "flex-wrap" : ""}`}>
             {!isFirst ? (
               <button onClick={() => go(activeIdx - 1)} className="btn btn-ghost !text-[13px]">
                 <ArrowRight className="h-4.5 w-4.5" />

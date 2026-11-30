@@ -72,6 +72,7 @@ import {
   LiquidGraphFigure,
 } from "./liquid-pressure-figures";
 import type { ReactNode } from "react";
+import { ElementMoleculeFigures, CompoundFigures, BookMoleculeFigures, ElementSamplesFigure, ExperimentFigure, FormulaReadingFigure, ConceptMapFigure } from "./elements-figures";
 import { ATOM_FIGURES } from "./atom-figures";
 
 /**
@@ -191,6 +192,13 @@ const FIGURES: Record<string, () => ReactElement> = {
   "liquid-pressure-book-question": BookQuestionFigure,
   "liquid-pressure-graph": LiquidGraphFigure,
   ...ATOM_FIGURES,
+  "elements-formula": FormulaReadingFigure,
+  "elements-map": ConceptMapFigure,
+  "elements-samples": ElementSamplesFigure,
+  "elements-experiment": ExperimentFigure,
+  "elements-molecules": ElementMoleculeFigures,
+  "elements-compounds": CompoundFigures,
+  "elements-book-molecules": BookMoleculeFigures,
 };
 
 // رسوم محسّنة للشرح فقط؛ لا تدخل سجل رسوم دفتر الطالب.

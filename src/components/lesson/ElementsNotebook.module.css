@@ -1,0 +1,19 @@
+.table { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.table > div:nth-child(3n) { border-inline-end: 0; }
+.table > div:nth-last-child(-n + 3) { border-bottom: 0; }
+@media (max-width: 40rem) {
+  .table { grid-template-columns: minmax(0, 1fr); }
+  .table > div:nth-last-child(-n + 3) { border-bottom: 1px solid #e0d7bd; }
+  .table > div:last-child { border-bottom: 0; }
+}
+@media print {
+  :global(body:has([data-approved-notebook="elements-and-compounds"]) *) { visibility: hidden; }
+  :global(body:has([data-approved-notebook="elements-and-compounds"]) [data-approved-notebook="elements-and-compounds"]),
+  :global(body:has([data-approved-notebook="elements-and-compounds"]) [data-approved-notebook="elements-and-compounds"] *) { visibility: visible; }
+  :global(body:has([data-approved-notebook="elements-and-compounds"]) .animate-in) { transform: none !important; animation: none !important; }
+  .printPaper { position: absolute; top: 0; left: 0; width: 100%; margin: 0; }
+}
+@page elements-notebook { margin: 12mm; }
+@media print {
+  :global(body:has([data-approved-notebook="elements-and-compounds"])) { page: elements-notebook; }
+}

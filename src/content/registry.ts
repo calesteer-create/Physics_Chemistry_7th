@@ -7,6 +7,7 @@ import { forceOnOneSupportLesson } from "./lessons/unit1/force-on-one-support";
 import { workAndPowerLesson } from "./lessons/unit1/work-and-power";
 import { pressureLesson } from "./lessons/unit2/pressure";
 import { pressureInLiquidsLesson } from "./lessons/unit2/pressure-in-liquids";
+import { elementsAndCompoundsLesson } from "./lessons/unit4/elements-and-compounds";
 import { atomLesson } from "./lessons/unit4/atom";
 
 /**
@@ -14,7 +15,7 @@ import { atomLesson } from "./lessons/unit4/atom";
  * تُضاف الدروس المنهجية هنا بعد ورود صور الكتاب المدرسي واعتمادها.
  */
 
-const LESSONS: Lesson[] = [orientationLesson, motionAndRestLesson, forceAndMotionLesson, forceOnOneSupportLesson, workAndPowerLesson, simpleMachinesLesson, pressureLesson, pressureInLiquidsLesson, atomLesson];
+const LESSONS: Lesson[] = [orientationLesson, motionAndRestLesson, forceAndMotionLesson, forceOnOneSupportLesson, workAndPowerLesson, simpleMachinesLesson, pressureLesson, pressureInLiquidsLesson, atomLesson, elementsAndCompoundsLesson];
 
 export const units: Unit[] = [
   {
@@ -64,7 +65,7 @@ export const units: Unit[] = [
     status: "active",
     lessons: [
       { slug: "atom", title: "الذرّة", status: "published" },
-      { slug: "elements-and-compounds", title: "العناصر والمركبات", status: "pending" },
+      { slug: "elements-and-compounds", title: "العناصر والمركّبات", status: "published" },
       { slug: "sound-waves", title: "الأمواج الصوتية", status: "pending" },
       { slug: "thermal-container-project", title: "مشروع الحافظة الحرارية للسائل", status: "pending" },
     ],

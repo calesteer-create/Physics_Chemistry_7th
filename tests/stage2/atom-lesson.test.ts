@@ -62,15 +62,15 @@ test("الدرس مسجّل ومنشور داخل الوحدة الرابعة و
   const unit4 = units.find((unit) => unit.slug === "unit-4");
   assert.equal(unit4?.status, "active");
   assert.equal(unit4?.lessons.find((item) => item.slug === "atom")?.status, "published");
-  // الدروس الأخرى في الوحدة الرابعة تبقى قيد الإعداد.
-  for (const slug of ["elements-and-compounds", "sound-waves", "thermal-container-project"]) {
+  // الدرس الثاني نُشر لاحقاً؛ بقيت الدروس الأخرى قيد الإعداد.
+  for (const slug of ["sound-waves", "thermal-container-project"]) {
     assert.equal(unit4?.lessons.find((item) => item.slug === slug)?.status, "pending", slug);
     assert.equal(getLesson(slug), undefined, slug);
   }
   // الوحدات 1–3 كما هي.
   assert.equal(units.find((unit) => unit.slug === "unit-1")?.lessons.length, 5);
   assert.equal(units.find((unit) => unit.slug === "unit-2")?.lessons.find((l) => l.slug === "pressure-in-liquids")?.status, "published");
-  assert.equal(listLessons().filter((item) => item.status === "published").length, 9);
+  assert.equal(listLessons().filter((item) => item.status === "published").length, 10);
 });
 
 test("المراحل الثماني وأهداف الصفحة 123 والرسوم الثمانية", () => {
