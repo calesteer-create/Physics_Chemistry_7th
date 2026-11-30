@@ -13,7 +13,9 @@
  * - البنفسجي: حدود الدرس التوضيحية.
  */
 import type { ReactNode } from "react";
+import type { Rich } from "@/content/types";
 import { renderTeXToHtml } from "@/components/math/TeX";
+import { RichText } from "@/components/content/RichText";
 import styles from "./atom.module.css";
 
 export type Pt = [number, number];
@@ -205,6 +207,68 @@ export function ArabicLabel({
     <text x={x} y={y} textAnchor={svgAnchor} direction="rtl" fill={color} fontSize={size} fontWeight={weight}>
       {text}
     </text>
+  );
+}
+
+/**
+ * تسمية مختلطة داخل اللوحة: جملة عربية فيها علاقة رياضية (مثل «Z = 6» أو
+ * «Z = عدد البروتونات»). نص SVG الخام لا يعزل العلاقة، فيقلبها BiDi إلى
+ * «6 = Z»؛ لذلك تُعرض هنا HTML داخل `foreignObject` عبر `RichText`: الرموز
+ * والمؤثّرات KaTeX، والعلاقة وحدة LTR معزولة، والنص العربي حوله RTL.
+ *
+ * `anchor` بالدلالة نفسها في `ArabicLabel`: `end` = تنتهي التسمية عند x
+ * (تمتد يسارًا)، و`start` = تبدأ عند x (تمتد يمينًا)، و`middle` = متمركزة.
+ * `width` عرض الصندوق المحجوز للتسمية داخل اللوحة.
+ */
+export function RichLabel({
+  at: [x, y],
+  rich,
+  width,
+  size = 14,
+  color = C.ink,
+  anchor = "middle",
+  weight = 700,
+}: {
+  at: Pt;
+  rich: Rich;
+  width: number;
+  size?: number;
+  color?: string;
+  anchor?: "start" | "middle" | "end";
+  weight?: number;
+}) {
+  const h = Math.round(size * 1.5);
+  const left = anchor === "end" ? x - width : anchor === "start" ? x : x - width / 2;
+  // خط الأساس في `ArabicLabel` عند y: مركز السطر المرئي أعلى منه بنحو ثلث em.
+  const top = y - size * 0.34 - h / 2;
+  return (
+    <foreignObject x={left} y={top} width={width} height={h} style={{ overflow: "visible" }} data-rich-label={anchor}>
+      {/* الاتجاه مصرَّح به في النمط المضمَّن عمدًا: قاعدة اللوحة
+          `.plate foreignObject > div { direction: ltr }` (لصناديق الرموز) تتغلّب
+          على سمة `dir` وحدها، فتصير الجملة العربية فقرةً LTR تبعثر ترتيب
+          كلماتها حول الصيغ. الجملة RTL معزولة، والصيغ داخلها LTR معزولة. */}
+      <div
+        dir="rtl"
+        style={{
+          direction: "rtl",
+          unicodeBidi: "isolate",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: anchor === "end" ? "flex-start" : anchor === "start" ? "flex-end" : "center",
+          width: "100%",
+          height: "100%",
+          color,
+          fontSize: `${size}px`,
+          fontWeight: weight,
+          lineHeight: 1.2,
+          whiteSpace: "nowrap",
+        }}
+      >
+        <span>
+          <RichText rich={rich} />
+        </span>
+      </div>
+    </foreignObject>
   );
 }
 

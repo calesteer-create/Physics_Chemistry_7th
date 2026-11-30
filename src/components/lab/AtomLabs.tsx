@@ -19,6 +19,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Activity, FlaskConical, Play, RotateCcw, Square } from "lucide-react";
 import { TeX } from "@/components/math/TeX";
 import { RichText } from "@/components/content/RichText";
+import type { Rich } from "@/content/types";
 import {
   ArabicLabel,
   C,
@@ -28,6 +29,7 @@ import {
   NucleusCluster,
   Orbit,
   PlusBadge,
+  RichLabel,
   Vector,
 } from "@/components/figures/atom-drawing";
 import {
@@ -39,7 +41,15 @@ import {
   symbolTeX,
 } from "@/lib/atom-model";
 import { rich } from "@/lib/atom-rich";
+import { ltrIsolate } from "@/lib/bidi";
 import styles from "./AtomLabs.module.css";
+
+/** علاقات الصفحتين 126–127 بالعرف المعتمد: اسم الكمية العربي داخل `\text{}`. */
+const LAW_TEX = {
+  z: String.raw`Z=\text{عدد البروتونات}`,
+  a: String.raw`A=Z+\text{عدد النيوترونات}`,
+  n: String.raw`\text{عدد النيوترونات}=A-Z`,
+} as const;
 
 const LAB_TABS = [
   { id: "cutting", title: "التقطيع وفكرة الذرّة", page: "ص 123–124" },
@@ -52,11 +62,13 @@ function LabBackdrop({ w, h }: { w: number; h: number }) {
   return <rect x={3} y={3} width={w - 6} height={h - 6} rx={16} fill="#f7fafc" stroke={C.panelEdge} strokeWidth={1.5} />;
 }
 
-function SceneTitle({ w, text, sub, size = 18 }: { w: number; text: string; sub?: string; size?: number }) {
+function SceneTitle({ w, text, sub, subRich, size = 18 }: { w: number; text: string; sub?: string; subRich?: Rich; size?: number }) {
+  const subSize = Math.max(11.5, size - 5);
   return (
     <g>
       <ArabicLabel at={[w / 2, 30]} text={text} size={size} color={C.ink} weight={900} />
-      {sub && <ArabicLabel at={[w / 2, 53]} text={sub} size={Math.max(11.5, size - 5)} color={C.ink2} weight={700} />}
+      {sub && <ArabicLabel at={[w / 2, 53]} text={sub} size={subSize} color={C.ink2} weight={700} />}
+      {subRich && <RichLabel at={[w / 2, 53]} rich={subRich} width={w - 40} size={subSize} color={C.ink2} weight={700} />}
     </g>
   );
 }
@@ -601,7 +613,7 @@ function BuildLab() {
               <option value="">اختر ذرّة…</option>
               {BOOK_ELEMENTS.map((item) => (
                 <option key={item.symbol} value={item.symbol}>
-                  {`${item.name} — Z = ${item.z} و A = ${item.a} (ص ${item.page})`}
+                  {`${item.name} — ${ltrIsolate(`Z = ${item.z}`)} و ${ltrIsolate(`A = ${item.a}`)} (ص ${item.page})`}
                 </option>
               ))}
             </select>
@@ -625,7 +637,7 @@ function BuildLab() {
                 <li key={item.id}>{item.label}</li>
               ))}
             </ul>
-            {challenge && <div className={styles.feedback}>{challenge}</div>}
+            {challenge && <div className={styles.feedback}><RichText rich={rich(challenge)} /></div>}
             <button
               type="button"
               className={`${styles.button} ${styles.run}`}
@@ -640,7 +652,7 @@ function BuildLab() {
                 );
                 setChallenge(
                   matches
-                    ? `أحسنت: نَفّذت تحدي «${matches.label}». العدد الكلي A = ${massNumber(protons, neutrons)}، وعدد النيوترونات ${neutronCount(massNumber(protons, neutrons), protons)}.`
+                    ? `أحسنت: نَفّذت تحدي «${matches.label}». العدد الكلي $A = ${massNumber(protons, neutrons)}$، وعدد النيوترونات ${neutronCount(massNumber(protons, neutrons), protons)}.`
                     : "لم يتحقّق أي تحدٍّ بعد. اختر ذرّة من التحديات واضبط عدد البروتونات والنيوترونات كما هو مطلوب.",
                 );
               }}
@@ -657,7 +669,7 @@ function BuildLab() {
             viewBox="0 0 520 400"
           >
             <LabBackdrop w={520} h={400} />
-            <SceneTitle w={520} text={name} sub={`العدد الذري Z = ${protons} — العدد الكلي A = ${a}`} size={18} />
+            <SceneTitle w={520} text={name} subRich={rich(`العدد الذري $Z = ${protons}$ — العدد الكلي $A = ${a}$`)} size={18} />
             <Orbit at={[260, 196]} r={126} />
             <Orbit at={[260, 196]} r={88} dash />
             <NucleusCluster at={[260, 196]} protons={protons} neutrons={neutrons} radius={shapeRadius} seed={protons + neutrons} />
@@ -670,12 +682,13 @@ function BuildLab() {
               const angle = -Math.PI / 2 + 0.4 + (i * Math.PI * 2) / Math.min(Math.max(electrons - 5, 0), 8);
               return <ElectronGlyph key={`e2-${i}`} at={[260 + Math.cos(angle) * 126, 196 + Math.sin(angle) * 126]} r={5.2} />;
             })}
-            <Carrier from={[452, 132]} to={[300, 176]} />
-            <ArabicLabel at={[456, 128]} text="نواة" size={13} anchor="start" color={C.protonDark} weight={900} />
-            <ArabicLabel at={[456, 148]} text="بروتونات + نيوترونات" size={10.5} anchor="start" color={C.ink2} weight={700} />
-            <Carrier from={[456, 268]} to={[360, 236]} />
-            <ArabicLabel at={[460, 264]} text="إلكترونات" size={13} anchor="start" color={C.electronDark} weight={900} />
-            <ArabicLabel at={[460, 284]} text={`عددها ${electrons} = عدد البروتونات`} size={10.5} anchor="start" color={C.ink2} weight={700} />
+            {/* التسميات داخل حدود اللوحة (كانت تُقصّ عند الحافة اليمنى). */}
+            <Carrier from={[404, 120]} to={[296, 178]} />
+            <ArabicLabel at={[508, 112]} text="نواة" size={13} anchor="end" color={C.protonDark} weight={900} />
+            <ArabicLabel at={[508, 130]} text="بروتونات + نيوترونات" size={10.5} anchor="end" color={C.ink2} weight={700} />
+            <Carrier from={[396, 288]} to={[360, 238]} />
+            <ArabicLabel at={[508, 286]} text="إلكترونات" size={13} anchor="end" color={C.electronDark} weight={900} />
+            <RichLabel at={[508, 306]} width={150} rich={rich(`عددها $${electrons} = \\text{عدد البروتونات}$`)} size={10.5} anchor="end" color={C.ink2} weight={700} />
             <rect x={20} y={332} width={480} height={54} rx={12} fill="#ffffff" stroke={C.panelEdge} strokeWidth={1.3} />
             <ArabicLabel at={[488, 354]} text="الرمز:" size={12} anchor="end" color={C.ink2} weight={800} />
             <g transform="translate(330 332)">
@@ -720,7 +733,11 @@ function BuildLab() {
       <div className={styles.observations}>
         <h4>ماذا نلاحظ؟ وماذا نستنتج؟</h4>
         <p className={styles.observeText}>
-          {`عدد البروتونات هو العدد الذري Z، وهو الذي يحدّد هوية العنصر: عندك الآن Z = ${protons} أي ${name}. العدد الكلي A يساوي مجموع البروتونات والنيوترونات، أي ${protons} + ${neutrons} = ${a}، ومنه عدد النيوترونات = A − Z = ${a} − ${protons} = ${n}.`}
+          <RichText
+            rich={rich(
+              `عدد البروتونات هو العدد الذري Z، وهو الذي يحدّد هوية العنصر: عندك الآن $Z = ${protons}$ أي ${name}. العدد الكلي A يساوي مجموع البروتونات والنيوترونات، أي $${protons} + ${neutrons} = ${a}$، ومنه $\\text{عدد النيوترونات} = A - Z = ${a} - ${protons} = ${n}$.`,
+            )}
+          />
         </p>
         <p className={styles.observeText}>
           عدد الإلكترونات في الشاشة يساوي عدد البروتونات دائمًا، لأن الذرّة في هذا الدرس متعادلة كهربائياً كما
@@ -729,9 +746,11 @@ function BuildLab() {
       </div>
 
       <div className={styles.lawBox}>
-        العلاقتان المستخدمتان في المختبر من الصفحات 126–127:{" "}
-        <TeX>{String.raw`Z=\text{عدد البروتونات}`}</TeX> و <TeX>{String.raw`A=Z+\text{عدد النيوترونات}`}</TeX> ومنه{" "}
-        <TeX>{String.raw`\text{عدد النيوترونات}=A-Z`}</TeX>.
+        <RichText
+          rich={rich(
+            `العلاقتان المستخدمتان في المختبر من الصفحات 126–127: $${LAW_TEX.z}$ و $${LAW_TEX.a}$ ومنه $${LAW_TEX.n}$.`,
+          )}
+        />
       </div>
 
       <Assumptions

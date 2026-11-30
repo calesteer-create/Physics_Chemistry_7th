@@ -51,8 +51,9 @@ const T = {
   cl: String.raw`{}^{37}_{17}\mathrm{Cl}`,
   s: String.raw`{}^{32}_{16}\mathrm{S}`,
   generic: String.raw`{}^{A}_{Z}\mathrm{X}`,
-  aLaw: String.raw`A=Z+N`,
-  nLaw: String.raw`N=A-Z`,
+  // `{N}` متغيّر (عدد النيوترونات)، لا وحدة النيوتن التي ينصّبها منسّق الوحدات.
+  aLaw: String.raw`A=Z+{N}`,
+  nLaw: String.raw`{N}=A-Z`,
 } as const;
 
 const MODEL_FIG = atomFigure(
@@ -145,7 +146,7 @@ export const atomQuizPublic: AtomQuizPublic = {
       type: "mcq",
       kind: "mcq",
       level: "متوسط",
-      prompt: R(`في الرمز ${T.fe} ما عدد البروتونات في نواة الذرّة؟`),
+      prompt: R(`في الرمز $${T.fe}$ ما عدد البروتونات في نواة الذرّة؟`),
       options: [R("$26$"), R("$30$"), R("$56$"), R("$82$")],
     },
     {
@@ -153,7 +154,7 @@ export const atomQuizPublic: AtomQuizPublic = {
       type: "fill",
       kind: "fill",
       level: "متقدم",
-      prompt: R(`في الرمز ${T.cl} ما عدد النيوترونات في نواة الذرّة؟`),
+      prompt: R(`في الرمز $${T.cl}$ ما عدد النيوترونات في نواة الذرّة؟`),
       placeholder: "اكتب عدد النيوترونات",
     },
     {
@@ -162,21 +163,21 @@ export const atomQuizPublic: AtomQuizPublic = {
       kind: "mcq",
       level: "متقدم",
       prompt: R("ذرّة متعادلة فيها $16$ إلكتروناً و$16$ نيوتروناً. أيّ رمز يعبّر عنها؟"),
-      options: [R(T.s), R(T.cl), R(T.al), R(T.carbon)],
+      options: [R(`$${T.s}$`), R(`$${T.cl}$`), R(`$${T.al}$`), R(`$${T.carbon}$`)],
     },
     {
       id: "atom-10",
       type: "ordering",
       kind: "ordering",
       level: "متقدم",
-      prompt: R(`رتّب خطوات إيجاد عدد النيوترونات في ذرّة معطاة بالرمز ${T.generic}.`),
+      prompt: R(`رتّب خطوات إيجاد عدد النيوترونات في ذرّة معطاة بالرمز $${T.generic}$.`),
       // البنود معروضة بترتيب مختلط (كما تُعرض للطالب)، والنسق الصحيح في
       // `atomOrderingKey` = [1, 0, 3, 2]؛ أي أن الترتيب الابتدائي لا يكشف الحل.
       items: [
         R("أقرأ العدد الذري $Z$ المكتوب أسفل رمز العنصر."),
         R("أقرأ العدد الكلي $A$ المكتوب أعلى رمز العنصر."),
         R("أتحقّق من النتيجة مع عدد البروتونات وعدد الإلكترونات في الذرّة المتعادلة."),
-        R(`أحسب عدد النيوترونات بالعلاقة ${T.nLaw}.`),
+        R(`أحسب عدد النيوترونات بالعلاقة $${T.nLaw}$.`),
       ],
     },
   ],

@@ -9,8 +9,15 @@
  *
  * قيود الدرس المطبَّقة هنا: لا نظائر، ولا أيونات، ولا شحنات صافية، ولا قيم
  * مترية مضافة؛ والنسبة الوحيدة المذكورة هي `1/100000` كما وردت في ص 124.
+ *
+ * كل تسمية فيها علاقة يلامس مؤثّرُها رمزًا أو عددًا («Z = 6»، «Z = عدد
+ * البروتونات») تُعرض عبر `RichLabel`: علاقة KaTeX معزولة LTR داخل جملة عربية،
+ * لا نص SVG خام يقلبه BiDi إلى «6 = Z». و`{N}` (عدد النيوترونات) بين قوسين حتى
+ * لا يحوّله منسّق الوحدات إلى وحدة النيوتن المنتصبة.
  */
 import type { ReactNode } from "react";
+import type { Rich } from "@/content/types";
+import { rich } from "@/lib/atom-rich";
 import {
   ArabicLabel,
   Backdrop,
@@ -24,6 +31,7 @@ import {
   Orbit,
   ParticleLegend,
   PlusBadge,
+  RichLabel,
   Title,
   Vector,
 } from "./atom-drawing";
@@ -40,11 +48,17 @@ const T = {
   approx: String.raw`\approx`,
   carbonSymbol: String.raw`{}^{12}_{6}\mathrm{C}`,
   genericSymbol: String.raw`{}^{A}_{Z}\mathrm{X}`,
-  aEquals: String.raw`A=Z+N`,
-  nEquals: String.raw`N=A-Z`,
+  aEquals: String.raw`A=Z+{N}`,
+  nEquals: String.raw`{N}=A-Z`,
   zEquals: String.raw`Z=`,
   aIs: String.raw`A=`,
+  zWords: String.raw`Z = \text{عدد البروتونات}`,
+  aWords: String.raw`A = \text{البروتونات} + \text{النيوترونات}`,
+  ratioWords: String.raw`\text{نصف قطر النواة} = 1/100000 \text{من نصف قطر الذرّة}`,
 } as const;
+
+/** نسبة الصفحة 124 بالكلمات: علاقة واحدة LTR (طرفها الأيسر اسم عربي). */
+const RATIO_IN_WORDS: Rich = rich(`$${T.ratioWords}$`);
 
 function AtomPanel({ w, h }: { w: number; h: number }) {
   return <Backdrop w={w} h={h} />;
@@ -512,7 +526,8 @@ export function AtomSymbolNotationFigure() {
           <ArabicLabel at={[300, 214]} text="X: رمز العنصر" size={12} anchor="end" color={C.ink} weight={900} />
           <rect x={100} y={226} width={120} height={82} rx={14} fill="#f7fafc" stroke={C.green} strokeWidth={1.4} />
           <Label at={[160, 262]} tex={T.carbonSymbol} size={27} width={110} height={60} />
-          <ArabicLabel at={[310, 300]} text="مثال: الكربون Z = ٦ و A = ١٢" size={11.5} anchor="end" color={C.green} weight={800} />
+          {/* تحت صندوق الرمز مباشرة (لا فوق حافته) حتى لا تلامس العلاقةُ الرمزَ. */}
+          <RichLabel at={[310, 325]} width={296} rich={rich("مثال: الكربون $Z = 6$ و $A = 12$")} size={11.5} anchor="end" color={C.green} weight={800} />
           <ArabicLabel at={[310, 344]} text="A يُكتب أعلى رمز العنصر" size={11.5} anchor="end" color={C.ink2} weight={750} />
           <ArabicLabel at={[310, 366]} text="Z يُكتب أسفل رمز العنصر" size={11.5} anchor="end" color={C.ink2} weight={750} />
           <ArabicLabel at={[310, 404]} text="العدد الذري وحده يحدّد هوية العنصر" size={11.5} anchor="end" color={C.gold} weight={900} />
@@ -546,8 +561,8 @@ export function AtomScaleFigure() {
           <ArabicLabel at={[196, 132]} text="النواة" size={12.5} color={C.protonDark} weight={900} />
           <Carrier from={[196, 138]} to={[196, 188]} />
           <rect x={352} y={104} width={384} height={92} rx={14} fill="#ffffff" stroke={C.gold} strokeWidth={1.6} />
-          <Label at={[544, 150]} tex={T.ratioLaw} size={21} width={340} height={54} />
-          <ArabicLabel at={[722, 186]} text="نصف قطر النواة = ١/١٠٠٠٠٠ من نصف قطر الذرّة" size={12.5} anchor="end" color={C.gold} weight={800} />
+          <Label at={[544, 146]} tex={T.ratioLaw} size={21} width={340} height={54} />
+          <RichLabel at={[722, 186]} width={348} rich={RATIO_IN_WORDS} size={12.5} anchor="end" color={C.gold} weight={800} />
           <rect x={352} y={214} width={384} height={150} rx={14} fill="#ffffff" stroke={C.panelEdge} strokeWidth={1.4} />
           <circle cx={414} cy={272} r={13} fill={C.proton} stroke={C.protonDark} strokeWidth={1.4} />
           <ArabicLabel at={[438, 266]} text="رأس الدبوس" size={13} anchor="start" color={C.ink} weight={800} />
@@ -574,8 +589,8 @@ export function AtomScaleFigure() {
           <ArabicLabel at={[160, 84]} text="النواة" size={11.5} color={C.protonDark} weight={900} />
           <Carrier from={[160, 88]} to={[160, 140]} />
           <rect x={12} y={236} width={296} height={70} rx={12} fill="#ffffff" stroke={C.gold} strokeWidth={1.5} />
-          <Label at={[160, 266]} tex={T.ratioLaw} size={17} width={280} height={44} />
-          <ArabicLabel at={[296, 298]} text="نصف قطر النواة = ١/١٠٠٠٠٠ من نصف قطر الذرّة" size={10.5} anchor="end" color={C.gold} weight={800} />
+          <Label at={[160, 264]} tex={T.ratioLaw} size={17} width={280} height={44} />
+          <RichLabel at={[296, 298]} width={280} rich={RATIO_IN_WORDS} size={10.5} anchor="end" color={C.gold} weight={800} />
           <rect x={12} y={318} width={296} height={96} rx={12} fill="#ffffff" stroke={C.panelEdge} strokeWidth={1.3} />
           <circle cx={48} cy={352} r={10} fill={C.proton} stroke={C.protonDark} strokeWidth={1.3} />
           <ArabicLabel at={[68, 348]} text="رأس الدبوس = حجم النواة" size={11} anchor="start" color={C.ink} weight={800} />
@@ -643,7 +658,7 @@ export function AtomMassFigure() {
           <ArabicLabel at={[296, 238]} text="وتتمثّل كتلة الذرّة بكتلة النواة." size={11.5} anchor="end" color={C.green} weight={900} />
           <ArabicLabel at={[296, 254]} text="كتلة الذرّة = مجموع البروتونات والنيوترونات." size={10.5} anchor="end" color={C.ink2} weight={700} />
           <ArabicLabel at={[296, 296]} text="الكتلة تتحدّد بعدد البروتونات والنيوترونات (ص 127):" size={11} anchor="end" color={C.ink2} weight={750} />
-          <Label at={[160, 330]} tex={T.aIs + String.raw`Z+N`} size={18} width={220} />
+          <Label at={[160, 330]} tex={T.aIs + String.raw`Z+{N}`} size={18} width={220} />
           <ArabicLabel at={[296, 372]} text="أطوال الأشرطة نسبية للتوضيح فقط، وليست قياسات." size={10.5} anchor="end" color={C.ink2} weight={650} />
         </g>
       }
@@ -730,6 +745,7 @@ function MapBox({
   w,
   h,
   text,
+  rich: richText,
   color = C.ink,
   fill = "#ffffff",
   size = 13,
@@ -739,7 +755,9 @@ function MapBox({
   y: number;
   w: number;
   h: number;
-  text: string;
+  text?: string;
+  /** تسمية فيها علاقة: KaTeX معزول LTR داخل الصندوق نفسه. */
+  rich?: Rich;
   color?: string;
   fill?: string;
   size?: number;
@@ -748,10 +766,17 @@ function MapBox({
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={11} fill={fill} stroke={color} strokeWidth={1.6} />
-      <ArabicLabel at={[x + w / 2, y + h / 2 + size * 0.36]} text={text} size={size} color={color} weight={weight} />
+      {richText ? (
+        <RichLabel at={[x + w / 2, y + h / 2 + size * 0.34]} width={w - 12} rich={richText} size={size} color={color} weight={weight} />
+      ) : (
+        <ArabicLabel at={[x + w / 2, y + h / 2 + size * 0.36]} text={text ?? ""} size={size} color={color} weight={weight} />
+      )}
     </g>
   );
 }
+
+const MAP_Z: Rich = rich(`العدد الذري $${T.zWords}$`);
+const MAP_A: Rich = rich(`العدد الكلي $${T.aWords}$`);
 
 export function AtomConceptMapFigure() {
   return (
@@ -783,13 +808,13 @@ export function AtomConceptMapFigure() {
           <Line from={[526, 220]} to={[526, 232]} />
           <MapBox x={134} y={232} w={128} h={42} text="شحنتها سالبة" color={C.electronDark} size={12} />
           <Line from={[198, 206]} to={[198, 232]} />
-          <MapBox x={470} y={306} w={224} h={54} text="العدد الذري Z = عدد البروتونات" color={C.blue} size={12} />
+          <MapBox x={470} y={306} w={224} h={54} rich={MAP_Z} color={C.blue} size={12} />
           <Line from={[658, 274]} to={[658, 292]} />
           <Line from={[658, 292]} to={[582, 292]} />
           <Line from={[582, 292]} to={[582, 306]} />
           <MapBox x={470} y={378} w={224} h={48} text="Z وحده يحدّد هوية العنصر" color={C.gold} size={12} />
           <Line from={[582, 360]} to={[582, 378]} />
-          <MapBox x={134} y={306} w={296} h={54} text="العدد الكلي A = البروتونات + النيوترونات" color={C.green} size={12} />
+          <MapBox x={134} y={306} w={296} h={54} rich={MAP_A} color={C.green} size={12} />
           <Line from={[526, 274]} to={[452, 274]} />
           <Line from={[452, 274]} to={[452, 306]} />
           <MapBox x={134} y={378} w={296} h={48} text="الرمز: A أعلى الرمز و Z أسفله" color={C.violet} size={12} />
@@ -813,10 +838,10 @@ export function AtomConceptMapFigure() {
           <MapBox x={148} y={212} w={116} h={38} text="بروتونات" color={C.proton} size={11.5} />
           <MapBox x={246} y={212} w={72} h={38} text="نيوترونات" color={C.neutronDark} size={10.5} />
           <Line from={[268, 250]} to={[268, 268]} />
-          <MapBox x={96} y={268} w={222} h={44} text="العدد الذري Z = عدد البروتونات" color={C.blue} size={11} />
+          <MapBox x={96} y={268} w={222} h={44} rich={MAP_Z} color={C.blue} size={11} />
           <Line from={[196, 312]} to={[196, 330]} />
           <MapBox x={96} y={330} w={222} h={40} text="Z وحده يحدّد هوية العنصر" color={C.gold} size={11} />
-          <MapBox x={96} y={386} w={222} h={44} text="العدد الكلي A = البروتونات + النيوترونات" color={C.green} size={10.5} />
+          <MapBox x={96} y={386} w={222} h={44} rich={MAP_A} color={C.green} size={10.5} />
           <Line from={[196, 430]} to={[196, 448]} />
           <MapBox x={96} y={448} w={222} h={40} text="الرمز: A أعلى و Z أسفل" color={C.violet} size={11} />
           <ArabicLabel at={[318, 516]} text="الذرّة متعادلة: عدد الإلكترونات = عدد البروتونات." size={10} anchor="end" color={C.ink2} weight={750} />

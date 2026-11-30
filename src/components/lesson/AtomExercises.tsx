@@ -304,7 +304,7 @@ export function AtomTable129Question() {
         <div className={`${styles.feedback} ${right === cells.length ? "" : styles.feedbackWarn}`}>
           {right === cells.length
             ? "أحسنت: الجدول صحيح بالكامل. لاحظ أن عدد الإلكترونات = العدد الذري في كل ذرّة متعادلة، وأن العدد الكلي = عدد البروتونات + عدد النيوترونات."
-            : `أجبت إجابة صحيحة عن ${right} من ${cells.length} خانة. راجع الخانات الحمراء: العدد الذري يُقرأ من أسفل الرمز، والعدد الكلي من أعلاه، والنيوترونات = A − Z.`}
+            : <RichText rich={R(`أجبت إجابة صحيحة عن ${right} من ${cells.length} خانة. راجع الخانات الحمراء: العدد الذري يُقرأ من أسفل الرمز، والعدد الكلي من أعلاه، $\\text{والنيوترونات} = A - Z$.`)} />}
         </div>
       )}
       {checked && right !== cells.length && (
@@ -624,9 +624,13 @@ export function AtomFill130Question() {
           </div>
           {checked && (
             <div className={`${styles.feedback} ${allOk ? "" : styles.feedbackWarn}`}>
-              {allOk
-                ? "صحيح بالكامل: عدد الإلكترونات = العدد الذري = 26، وعدد البروتونات = 26، وعدد النيوترونات = 56 − 26 = 30."
-                : "راجع: العدد الذري 26 هو عدد البروتونات، وفي الذرّة المتعادلة يساوي عدد الإلكترونات، أما عدد النيوترونات فيُحسب بالطرح من العدد الكلي: 56 − 26 = 30."}
+              <RichText
+                rich={R(
+                  allOk
+                    ? "صحيح بالكامل: $\\text{عدد الإلكترونات} = \\text{العدد الذري} = 26$، $\\text{وعدد البروتونات} = 26$، $\\text{وعدد النيوترونات} = 56 - 26 = 30$."
+                    : "راجع: العدد الذري 26 هو عدد البروتونات، وفي الذرّة المتعادلة يساوي عدد الإلكترونات، أما عدد النيوترونات فيُحسب بالطرح من العدد الكلي: $56 - 26 = 30$.",
+                )}
+              />
             </div>
           )}
         </div>
@@ -776,8 +780,8 @@ const EXERCISES: PlatformExercise[] = [
         <RichText rich={R("ما عدد النيوترونات؟")} />
       </>
     ),
-    hint: <RichText rich={R("عدد النيوترونات = A − Z، و A أعلى الرمز و Z أسفله.")} />,
-    solution: <RichText rich={R("A = 27 و Z = 13، إذن عدد النيوترونات = 27 − 13 = 14.")} />,
+    hint: <RichText rich={R("$\\text{عدد النيوترونات} = A - Z$، و A أعلى الرمز و Z أسفله.")} />,
+    solution: <RichText rich={R("$A = 27$ و $Z = 13$، إذن $\\text{عدد النيوترونات} = 27 - 13 = 14$.")} />,
   },
   {
     id: "ex-5",
@@ -786,7 +790,7 @@ const EXERCISES: PlatformExercise[] = [
     kind: { type: "number", answer: 32 },
     question: <RichText rich={R("ذرّة متعادلة فيها 16 إلكتروناً و16 نيوتروناً. ما عددها الكلي A؟")} />,
     hint: <RichText rich={R("في الذرّة المتعادلة يكون عدد البروتونات مساوياً لعدد الإلكترونات.")} />,
-    solution: <RichText rich={R("عدد البروتونات = 16، والعدد الكلي A = 16 + 16 = 32، والرمز ³²₁₆S.")} />,
+    solution: <RichText rich={R("$\\text{عدد البروتونات} = 16$، والعدد الكلي $A = 16 + 16 = 32$، والرمز ${}^{32}_{16}\\mathrm{S}$.")} />,
   },
   {
     id: "ex-6",
@@ -795,7 +799,7 @@ const EXERCISES: PlatformExercise[] = [
     kind: { type: "mcq", options: ["الهيدروجين", "الليثيوم", "الكربون"], correct: 2 },
     question: <RichText rich={R("أيّ ذرّات الصفحة 125 لها أكبر عدد كلي A؟")} />,
     hint: <RichText rich={R("احسب A لكل ذرّة من مجموع البروتونات والنيوترونات.")} />,
-    solution: <RichText rich={R("الهيدروجين A = 1، والليثيوم A = 7، والكربون A = 12، إذن الكربون هو الأكبر.")} />,
+    solution: <RichText rich={R("الهيدروجين $A = 1$، والليثيوم $A = 7$، والكربون $A = 12$، إذن الكربون هو الأكبر.")} />,
   },
   {
     id: "ex-7",
@@ -803,8 +807,8 @@ const EXERCISES: PlatformExercise[] = [
     level: "متقدم",
     kind: { type: "number", answer: 39 },
     question: <RichText rich={R("ذرّة عددها الذري 19 وعدد نيوتروناتها 20. ما عددها الكلي A؟")} />,
-    hint: <RichText rich={R("A = Z + عدد النيوترونات.")} />,
-    solution: <RichText rich={R("A = 19 + 20 = 39، والرمز ³⁹₁₉K.")} />,
+    hint: <RichText rich={R("$A = Z + \\text{عدد النيوترونات}$.")} />,
+    solution: <RichText rich={R("$A = 19 + 20 = 39$، والرمز ${}^{39}_{19}\\mathrm{K}$.")} />,
   },
   {
     id: "ex-8",
