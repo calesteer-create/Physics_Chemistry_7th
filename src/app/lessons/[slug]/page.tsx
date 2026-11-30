@@ -41,6 +41,9 @@ import { PressureBookQuestions } from "@/components/lesson/PressureBookQuestions
 import { PressureInLiquidsNotebook } from "@/components/lesson/PressureInLiquidsNotebook";
 import { PressureInLiquidsBookQuestions, PressureInLiquidsExtraExercises } from "@/components/lesson/PressureInLiquidsExercises";
 import { AtomBookQuestions, AtomExtraExercises } from "@/components/lesson/AtomExercises";
+import { ElementsPrintButton } from "@/components/lesson/ElementsPrintButton";
+import { ElementsNotebook } from "@/components/lesson/ElementsNotebook";
+import { ElementsLab } from "@/components/lab/ElementsLab";
 import { AtomNotebook } from "@/components/lesson/AtomNotebook";
 import { AtomLabs } from "@/components/lab/AtomLabs";
 import { LiquidPressureLabs } from "@/components/lab/LiquidPressureLabs";
@@ -117,7 +120,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       return (
         <section key="notebook">
           <StageHeader meta={STAGE_META.notebook} idx={idx} notebook />
-          {lesson.slug === "pressure-in-liquids" ? <PressureInLiquidsNotebook/> : lesson.slug === "atom" ? <AtomNotebook/> : lesson.slug === "simple-machines" ? <SimpleMachinesNotebook/> : <Notebook items={lesson.notebook} lessonTitle={lesson.title} notation={isOneSupport ? oneSupportNotation : undefined} />}
+          {lesson.slug === "pressure-in-liquids" ? <PressureInLiquidsNotebook/> : lesson.slug === "atom" ? <AtomNotebook/> : lesson.slug === "elements-and-compounds" ? <><ElementsPrintButton/><ElementsNotebook/></> : lesson.slug === "simple-machines" ? <SimpleMachinesNotebook/> : <Notebook items={lesson.notebook} lessonTitle={lesson.title} notation={isOneSupport ? oneSupportNotation : undefined} />}
           {/* توقيع المهندس */}
           <div className="card mt-10 flex flex-col items-start justify-between gap-5 border-[rgba(230,192,122,0.3)] p-6 md:flex-row md:items-center">
             <div className="flex items-center gap-4">
@@ -189,6 +192,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             <LiquidPressureLabs />
           </div>
         )}
+        {stageId === "lab" && lesson.slug === "elements-and-compounds" && <div className="mt-7"><ElementsLab /></div>}
         {stageId === "lab" && lesson.labWidget === "atom-lab" && (
           <div className="mt-7">
             <AtomLabs />
@@ -320,9 +324,11 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         </div>
       </Reveal>
 
+      {lesson.slug === "elements-and-compounds" && <nav className="mt-6 flex flex-wrap gap-4" aria-label="التنقّل بين الدروس"><Link className="btn btn-ghost" href="/units/unit-4">العودة إلى الوحدة الرابعة</Link><Link className="btn btn-ghost" href="/lessons/atom">الدرس السابق: الذرّة</Link></nav>}
+      {lesson.slug === "atom" && <nav className="mt-6" aria-label="التنقّل بين الدروس"><Link className="btn btn-ghost" href="/lessons/elements-and-compounds">الدرس التالي: العناصر والمركّبات</Link></nav>}
       {/* المراحل (نظام تبويبات) */}
       <div className="mt-14">
-        <LessonShell stages={navItems}>
+        <LessonShell stages={navItems} compactNav={lesson.slug === "elements-and-compounds"}>
           {stageElements}
         </LessonShell>
       </div>
