@@ -101,7 +101,7 @@ export interface Lesson {
   duration: string;
   objectives: string[];
   /** أداة تفاعلية مدمجة في مرحلة المختبر (اختياري) */
-  labWidget?: "unit-converter" | "motion-lab" | "force-lab" | "one-support-lab" | "pressure-lab" | "atom-lab";
+  labWidget?: "unit-converter" | "motion-lab" | "force-lab" | "one-support-lab" | "pressure-lab" | "atom-lab" | "sound-lab";
   stages: LessonStage[];
   notebook: NotebookItem[];
   quizId: string | null;

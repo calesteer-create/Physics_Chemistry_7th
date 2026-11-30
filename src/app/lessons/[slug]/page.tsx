@@ -44,6 +44,9 @@ import { AtomBookQuestions, AtomExtraExercises } from "@/components/lesson/AtomE
 import { ElementsPrintButton } from "@/components/lesson/ElementsPrintButton";
 import { ElementsNotebook } from "@/components/lesson/ElementsNotebook";
 import { ElementsLab } from "@/components/lab/ElementsLab";
+import { SoundLabs } from "@/components/lab/SoundLabs";
+import { SoundNotebook } from "@/components/lesson/SoundNotebook";
+import { SoundPrintButton } from "@/components/lesson/SoundPrintButton";
 import { AtomNotebook } from "@/components/lesson/AtomNotebook";
 import { AtomLabs } from "@/components/lab/AtomLabs";
 import { LiquidPressureLabs } from "@/components/lab/LiquidPressureLabs";
@@ -120,7 +123,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       return (
         <section key="notebook">
           <StageHeader meta={STAGE_META.notebook} idx={idx} notebook />
-          {lesson.slug === "pressure-in-liquids" ? <PressureInLiquidsNotebook/> : lesson.slug === "atom" ? <AtomNotebook/> : lesson.slug === "elements-and-compounds" ? <><ElementsPrintButton/><ElementsNotebook/></> : lesson.slug === "simple-machines" ? <SimpleMachinesNotebook/> : <Notebook items={lesson.notebook} lessonTitle={lesson.title} notation={isOneSupport ? oneSupportNotation : undefined} />}
+          {lesson.slug === "pressure-in-liquids" ? <PressureInLiquidsNotebook/> : lesson.slug === "atom" ? <AtomNotebook/> : lesson.slug === "elements-and-compounds" ? <><ElementsPrintButton/><ElementsNotebook/></> : lesson.slug === "sound-waves" ? <><SoundPrintButton/><SoundNotebook/></> : lesson.slug === "simple-machines" ? <SimpleMachinesNotebook/> : <Notebook items={lesson.notebook} lessonTitle={lesson.title} notation={isOneSupport ? oneSupportNotation : undefined} />}
           {/* توقيع المهندس */}
           <div className="card mt-10 flex flex-col items-start justify-between gap-5 border-[rgba(230,192,122,0.3)] p-6 md:flex-row md:items-center">
             <div className="flex items-center gap-4">
@@ -193,6 +196,11 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </div>
         )}
         {stageId === "lab" && lesson.slug === "elements-and-compounds" && <div className="mt-7"><ElementsLab /></div>}
+        {stageId === "lab" && lesson.labWidget === "sound-lab" && (
+          <div className="mt-7">
+            <SoundLabs />
+          </div>
+        )}
         {stageId === "lab" && lesson.labWidget === "atom-lab" && (
           <div className="mt-7">
             <AtomLabs />
@@ -324,11 +332,12 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         </div>
       </Reveal>
 
-      {lesson.slug === "elements-and-compounds" && <nav className="mt-6 flex flex-wrap gap-4" aria-label="التنقّل بين الدروس"><Link className="btn btn-ghost" href="/units/unit-4">العودة إلى الوحدة الرابعة</Link><Link className="btn btn-ghost" href="/lessons/atom">الدرس السابق: الذرّة</Link></nav>}
+      {lesson.slug === "elements-and-compounds" && <nav className="mt-6 flex flex-wrap gap-4" aria-label="التنقّل بين الدروس"><Link className="btn btn-ghost" href="/units/unit-4">العودة إلى الوحدة الرابعة</Link><Link className="btn btn-ghost" href="/lessons/atom">الدرس السابق: الذرّة</Link><Link className="btn btn-ghost" href="/lessons/sound-waves">الدرس التالي: الأمواج الصوتية</Link></nav>}
+      {lesson.slug === "sound-waves" && <nav className="mt-6 flex flex-wrap gap-4" aria-label="التنقّل بين الدروس"><Link className="btn btn-ghost" href="/units/unit-4">العودة إلى الوحدة الرابعة</Link><Link className="btn btn-ghost" href="/lessons/elements-and-compounds">الدرس السابق: العناصر والمركّبات</Link></nav>}
       {lesson.slug === "atom" && <nav className="mt-6" aria-label="التنقّل بين الدروس"><Link className="btn btn-ghost" href="/lessons/elements-and-compounds">الدرس التالي: العناصر والمركّبات</Link></nav>}
       {/* المراحل (نظام تبويبات) */}
       <div className="mt-14">
-        <LessonShell stages={navItems} compactNav={lesson.slug === "elements-and-compounds"}>
+        <LessonShell stages={navItems} compactNav={lesson.slug === "elements-and-compounds" || lesson.slug === "sound-waves"}>
           {stageElements}
         </LessonShell>
       </div>
