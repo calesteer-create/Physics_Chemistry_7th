@@ -59,8 +59,16 @@ test("البنية: عشرة أسئلة بترتيب ثابت وأربعة أن�
   for (const q of questions) {
     const key = atomAnswerKey[q.id];
     assert.ok(key?.explain, `شرح مفقود: ${q.id}`);
+    // الكلمات العربية داخل وحدة علاقة (`rel`، مثل «عدد البروتونات + عدد النيوترونات»)
+    // جزء من الشرح المكتوب، والصيغ الرمزية تبقى « · » كما كانت.
     const explainText = key.explain
-      .map((segment) => ("t" in segment && typeof segment.t === "string" ? segment.t : " · "))
+      .map((segment) =>
+        "t" in segment && typeof segment.t === "string"
+          ? segment.t
+          : "rel" in segment
+            ? segment.rel.map((part) => ("t" in part ? part.t : " · ")).join("")
+            : " · ",
+      )
       .join(" ")
       .trim();
     assert.ok(explainText.length >= 40, `شرح غير وافٍ: ${q.id}`);

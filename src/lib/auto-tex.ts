@@ -16,6 +16,10 @@
  *  6. عدد عشري مفرد: `3.6`
  *  7. رموز علمية: `g` `w` `m` `F` `d` `t` `v` `O` `B` `ΔL` `xx′` `F₂` `F'`…
  *
+ * علامة الطرح الحقيقية U+2212 («−») جزء من المعادلة والكمية (`N = A − Z`,
+ * `27 − 13 = 14`, `−200 J`)؛ لو خرجت منها لانقسمت المعادلة قطعتين وأعاد BiDi
+ * ترتيبهما في السطر العربي («Z − N = A»). أما الشَّرطتان «–» و«—» فليستا طرحًا.
+ *
  * الممنوعات حفاظًا على النص: أرقام صفحات وسنوات بلا وحدة (`ص 17–28`,
  * `1642–1727`)، والكلمات العربية، واختصارات مثل `SI`، والوحدات بحروف
  * عربية (`كم/سا`) — تبقى نصًّا كما هي.
@@ -44,7 +48,9 @@ const SUB_DIGITS = "₀-₉";
 /** الأسس التخطيطية داخل معادلة: يجب ألا تُترك خارجها فيصير ترتيبها مقلوبًا. */
 const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 /** أحرف يُسمح بها داخل معادلة (لاتينية/أرقام/مسافات وعمليات وأسس). */
-const EQ_BODY = String.raw`[A-Za-z0-9_\\^.,\t ×÷+\-*/′'=₀-₉≈≤≥≠${RAISED}]+`;
+/** علامة الطرح الرياضية الحقيقية U+2212 («−»)، لا الشَّرطة. */
+const MINUS = "\u2212";
+const EQ_BODY = String.raw`[A-Za-z0-9_\\^.,\t ×÷+\-*/′'=₀-₉≈≤≥≠${MINUS}${RAISED}]+`;
 
 const SUPERSCRIPT_MAP: Record<string, string> = {
   "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
@@ -81,7 +87,7 @@ function unitSafe(unit: string): string {
  * مع إرجاع عدد المحارف المستهلكة فعلًا من المصدر كي لا يضيع فاصل.
  */
 function buildEquation(raw: string): { tex: string; used: number } | null {
-  const trimmed = raw.replace(/[=×÷+\-*/,.\s]+$/u, "").replace(/^[=×÷+\-*/,.\s]+/u, "");
+  const trimmed = raw.replace(/[=×÷+\-*/,.\s\u2212]+$/u, "").replace(/^[=×÷+\-*/,.\s]+/u, "");
   if (!trimmed || !/[=≈≤≥≠]/.test(trimmed)) return null;
   const tex = trimmed
     .replace(/([A-Za-z])[₀-₉]+/g, (all) => asciiSubscripts(all)) // F₂ → F_2
@@ -111,13 +117,13 @@ const RULES: Rule[] = [
   },
   {
     // 1ب) معادلة تبدأ برقم وتحوي مساواة (مثل `18 / 0.5 = 36`).
-    re: new RegExp(String.raw`[0-9][0-9A-Za-z_\\^.,\t ×÷+\-*/′'=₀-₉≈≤≥≠]+`, "g"),
+    re: new RegExp(String.raw`${MINUS}?[0-9][0-9A-Za-z_\\^.,\t ×÷+\-*/′'=₀-₉≈≤≥≠${MINUS}]+`, "g"),
     build: (m) => buildEquation(m[0]),
   },
   {
     // 2) كمية: رقم (+ عشري) + وحدة.
-    re: new RegExp(String.raw`(\d+(?:[.,]\d+)?)[ \t]*(${UNIT_AFTER_NUMBER})(?![A-Za-z0-9_])`, "g"),
-    build: (m) => ({ tex: `${m[1]}\\,${unitSafe(m[2])}`, used: m[0].length }),
+    re: new RegExp(String.raw`(${MINUS}?\d+(?:[.,]\d+)?)[ \t]*(${UNIT_AFTER_NUMBER})(?![A-Za-z0-9_])`, "g"),
+    build: (m) => ({ tex: `${m[1].replace(MINUS, "-")}\\,${unitSafe(m[2])}`, used: m[0].length }),
   },
   {
     // 2ب) وحدة بأسّ مفردة: `m²` — تُعزل في قطعة LTR واحدة حتى لا ينقلب
@@ -185,7 +191,7 @@ const RULES: Rule[] = [
 ];
 
 /** هل يمكن لهذا الحرف أن يبدأ مطابقة؟ */
-const INTERESTING = /[A-Za-z0-9Δ°÷×(]/;
+const INTERESTING = /[A-Za-z0-9Δ°÷×(\u2212]/;
 
 /**
  * تجزئة نصّ إلى قطع نصية/علمية. دالة نقية بلا خطّافات (تعمل داخل

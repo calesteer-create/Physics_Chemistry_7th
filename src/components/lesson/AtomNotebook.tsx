@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { atomNotebookText } from "@/content/lessons/unit4/atom-notebook";
 import { TeX } from "@/components/math/TeX";
+import { MathRelation } from "@/components/math/MathRelation";
+import { groupRelations, splitDollarMath } from "@/lib/math-relation";
 import styles from "./AtomNotebook.module.css";
 
 /**
@@ -10,24 +12,39 @@ import styles from "./AtomNotebook.module.css";
  * هذا المكوّن لا يلخّص ولا يعيد الصياغة ولا يضيف معلومة: كل سطر من المصدر
  * يُعرض مرةً واحدةً كما هو، مع عزل صيغ `$…$` في KaTeX باتجاه LTR مستقل. العناوين
  * والترقيم والجداول تحسينات بصرية فقط داخل الورقة نفسها.
+ *
+ * العلاقات: حين يلامس مؤثّرٌ صيغةً (`$A = Z +$ عدد النيوترونات`،
+ * `عدد النيوترونات $= A - Z$`، `$Z$ = عدد البروتونات …`) تُجمع أجزاء العلاقة
+ * — بنصّها الأصلي حرفيًا — في وحدة واحدة LTR معزولة (`MathRelation`)، فتظهر
+ * «A = Z + عدد النيوترونات» و«عدد النيوترونات = A − Z» بالترتيب الرياضي بدل
+ * أن يفصل BiDi المؤثّر عن طرفه. لا يتغيّر أي حرف من المصدر المقفل.
  */
 
 const SECTION =
   /^(?:أولاً|ثانياً|ثالثاً|رابعاً|خامساً|سادساً|سابعاً|ثامناً|تاسعاً|عاشراً|حادي عشر|ثاني عشر|ثالث عشر|رابع عشر|خامس عشر|سادس عشر):/u;
 const ORDINAL = /^([١٢٣٤٥٦٧٨٩٠]+)\.\s*/u;
 
-/** عرض سطر حرفيًا مع صيغ KaTeX معزولة LTR؛ لا يحوّل أي كلمة عربية. */
+/**
+ * عرض سطر حرفيًا مع صيغ KaTeX معزولة LTR؛ لا يحوّل أي كلمة عربية.
+ * العلاقة التي يلامس مؤثّرُها صيغةً تُعرض وحدةً LTR واحدة بأجزائها الأصلية.
+ */
 function LineContent({ text }: { text: string }): ReactNode {
-  const segments = text.split(/(\$[^$]+\$)/g).filter(Boolean);
-  return segments.map((segment, i) => {
-    if (segment.startsWith("$") && segment.endsWith("$") && segment.length > 2) {
+  return groupRelations(splitDollarMath(text)).map((node, i) => {
+    if ("relation" in node) {
       return (
-        <span key={i} className={styles.mathScroll}>
-          <TeX>{segment.slice(1, -1)}</TeX>
+        <span key={i} className={styles.relation}>
+          <MathRelation parts={node.relation} />
         </span>
       );
     }
-    return <span key={i}>{segment}</span>;
+    if ("math" in node) {
+      return (
+        <span key={i} className={styles.mathScroll}>
+          <TeX>{node.math}</TeX>
+        </span>
+      );
+    }
+    return <span key={i}>{node.text}</span>;
   });
 }
 

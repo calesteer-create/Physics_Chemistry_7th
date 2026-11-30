@@ -93,6 +93,57 @@ const cssProxy = {
   },
 };
 
+/**
+ * يُسلسَل إلى Chromium: يفحص كل تسمية مختلطة مرئية (`RichLabel`):
+ *  - فقرتها RTL فعلًا (computed direction)، لا LTR موروثة من قاعدة اللوحة؛
+ *  - أجزاؤها العليا (نص عربي، صيغة، وحدة علاقة) مرتّبة من اليمين إلى اليسار؛
+ *  - محتواها محاذى لمرساتها (`data-rich-label`) ولا يفيض عن صندوقها.
+ */
+function richLabelReport(): { checked: number; problems: string[] } {
+  const problems: string[] = [];
+  let checked = 0;
+  const TOL = 1.5;
+  for (const fo of document.querySelectorAll("foreignObject[data-rich-label]")) {
+    let hidden = fo.getClientRects().length === 0;
+    for (let e: Element | null = fo; e && !hidden; e = e.parentElement) hidden = getComputedStyle(e).display === "none";
+    if (hidden) continue;
+    checked += 1;
+    const div = fo.firstElementChild as HTMLElement;
+    const span = div.firstElementChild as HTMLElement;
+    const label = (fo.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (getComputedStyle(div).direction !== "rtl") problems.push(`فقرة LTR لجملة عربية: ${label}`);
+    const items: Array<{ text: string; r: DOMRect }> = [];
+    for (const node of span.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent ?? "";
+        // نص فيه رمز لاتيني أو عدد قد ينقسم إلى أكثر من مقطع؛ لا يُقارن.
+        if (!text.trim() || /[A-Za-z0-9]/.test(text)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        items.push({ text: text.trim(), r: range.getBoundingClientRect() });
+      } else if (node instanceof Element) {
+        items.push({ text: (node.textContent ?? "").replace(/\s+/g, " ").trim(), r: node.getBoundingClientRect() });
+      }
+    }
+    for (let k = 1; k < items.length; k++) {
+      const a = items[k - 1].r;
+      const b = items[k].r;
+      const sameLine = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
+      if (sameLine && b.right > a.left + TOL) problems.push(`ترتيب الجملة مقلوب «${items[k - 1].text}» ثم «${items[k].text}»: ${label}`);
+    }
+    const box = fo.getBoundingClientRect();
+    const content = span.getBoundingClientRect();
+    const anchor = fo.getAttribute("data-rich-label");
+    const misaligned =
+      anchor === "end" ? Math.abs(content.right - box.right) > TOL
+        : anchor === "start" ? Math.abs(content.left - box.left) > TOL
+          : Math.abs((content.left + content.right) / 2 - (box.left + box.right) / 2) > TOL;
+    if (misaligned) problems.push(`محاذاة لا تطابق المرساة ${anchor}: ${label}`);
+    if (content.left < box.left - 1 || content.right > box.right + 1) problems.push(`تفيض عن صندوقها: ${label}`);
+  }
+  return { checked, problems };
+}
+
 test("الرسوم الثماني تُصيَّر بنسختين وبلا أخطاء KaTeX", () => {
   for (const [name, Fig] of FIGURES) {
     const html = renderToStaticMarkup(h(Fig));
@@ -155,7 +206,15 @@ test("لا تداخل ولا قصّ ولا تمرير أفقي على 1440 و390
     input, select, button { max-width: 100%; }
   `;
   const htmlPath = join(outDir, "index.html");
-  writeFileSync(htmlPath, `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${katexCss}\n${shellCss}</style></head><body><div id="root"></div><script src="bundle.js"></script></body></html>`);
+  // CSS اللوحات الحقيقي (أسماء الأصناف تمرّ عبر الوكيل كما هي): قاعدته
+  // `.plate foreignObject > div { direction: ltr }` هي ما قلب جمل التسميات
+  // المختلطة سابقًا، فيجب أن يُختبر العرض بها لا بنسخة مبسّطة عنها.
+  const plateCss = readFileSync(join(ROOT, "src/components/figures/atom.module.css"), "utf8").replace(/:global\(([^)]+)\)/g, "$1");
+  // خط الموقع الحقيقي (IBM Plex Sans Arabic) مضمَّنًا data: — لا خط احتياطي
+  // أعرض أو أضيق — حتى تطابق قياسات التسميات والصناديق الموقعَ المنشور.
+  const fontCss = readFileSync(join(ROOT, "src/app/fonts.css"), "utf8").replace(/url\("\.\/fonts\/([^"]+)"\)/g, (_m, file: string) =>
+    `url("data:font/woff2;base64,${readFileSync(join(ROOT, "src/app/fonts", file)).toString("base64")}")`);
+  writeFileSync(htmlPath, `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${fontCss}\n${katexCss}\n${shellCss}\n${plateCss}</style></head><body><div id="root"></div><script src="bundle.js"></script></body></html>`);
 
   const mod = require("@sparticuz/chromium") as { default?: { executablePath(): Promise<string>; args: string[] } } & { executablePath(): Promise<string>; args: string[] };
   const chromiumMod = mod.default ?? mod;
@@ -168,11 +227,14 @@ test("لا تداخل ولا قصّ ولا تمرير أفقي على 1440 و390
     });
     try {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
+      // tsx يلفّ الدوال المسمّاة بـ __name؛ تعريفه يسمح بتسلسل دوال الفحص إلى الصفحة.
+      await page.addInitScript({ content: "globalThis.__name = (fn) => fn;" });
       const pageErrors: string[] = [];
       page.on("pageerror", (e) => pageErrors.push(e.message));
       await page.goto(pathToFileURL(htmlPath).href);
       await page.locator('[data-figure-check] svg[role="img"]').first().waitFor({ state: "attached" });
       await page.locator('[data-approved-notebook="atom"]').waitFor({ state: "attached" });
+      await page.evaluate(async () => { await document.fonts.ready; });
 
       const plates = await page.evaluate(() => {
         const root = document.querySelector("[data-figure-check]");
@@ -243,6 +305,12 @@ test("لا تداخل ولا قصّ ولا تمرير أفقي على 1440 و390
       assert.equal(a, "23", "العدد الكلي لا يطابق 23 للصوديوم المتعادل");
       const electrons3 = await build.locator("[data-atom-electrons]").first().getAttribute("data-atom-electrons");
       assert.equal(electrons3, "11", "عدد الإلكترونات لا يبقى مساوياً لعدد البروتونات");
+
+      // التسميات المختلطة (جملة عربية + صيغة) في الرسوم والمختبر: فقرة RTL،
+      // وترتيب الجملة من اليمين، ومحاذاة بحسب المرساة، وبلا فيض عن صندوقها.
+      const labels = await page.evaluate(richLabelReport);
+      assert.ok(labels.checked >= 5, `تسميات مختلطة مرئية قليلة على غير المتوقع عند ${width}: ${labels.checked}`);
+      assert.deepEqual(labels.problems, [], `تسميات مختلطة معطوبة عند ${width}`);
 
       // أنشطة الكتاب والتمارين الثمانية والدفتر المعتمد.
       assert.ok((await page.locator("[data-atom-book]").count()) === 1);
