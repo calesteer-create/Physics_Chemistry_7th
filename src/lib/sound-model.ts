@@ -51,48 +51,51 @@ export function isAudibleToHuman(frequencyHz: number): boolean {
 
 /* ═══════════════ خصائص الصوت الثلاث ═══════════════ */
 
-/** خاصية الصوت التي تُقابل سعة الاهتزاز. */
-export type Loudness = "weak" | "strong";
-/** خاصية الصوت التي تُقابل تواتر الاهتزاز. */
-export type Pitch = "low" | "high";
 /** شكل اهتزاز المنبع (طابع الصوت). */
 export type Timbre = "pure" | "rich";
+export type Surface = "small" | "medium" | "large";
+export type Relative = "lower" | "same" | "higher";
+
+export interface ScopeInputs {
+  amplitude: number;
+  frequency: number;
+  distance: number;
+  surface: Surface;
+  waveform: Timbre;
+}
+
+/** مرجع اختياري للمقارنة، وليس حدًا علميًا لتصنيف الأصوات. */
+export const SCOPE_REFERENCE: ScopeInputs = {
+  amplitude: 60, frequency: 250, distance: 1, surface: "medium", waveform: "pure",
+};
 
 /**
- * الشدّة الواصلة إلى السامع: نوعية فقط (قوية/ضعيفة)، لا رقم.
- * الكتاب يذكر نتيجتين تجريبيتين: نقصانها بزيادة بُعد السامع، وزيادتها بزيادة
- * سطح المنبع — بلا صيغة؛ لذلك لا تُحسب هنا قيمة عددية للشدّة إطلاقًا.
+ * موضع تخطيطي على الشاشة، لا شدة مقيسة ولا قانونًا فيزيائيًا.
+ * السطح ترتيب لفئات تجربة الكتاب فقط؛ لا يعبّر عن نسب مساحات أو معاملات.
+ * التطبيع هنا يتيح رسم أثر كل تحكم عند تثبيت البقية، لا استنتاج علاقة كمية.
  */
-export function loudnessKind(amplitude: number, distanceM: number, surfaceArea: number): Loudness {
-  // الدرجة النسبية للعرض البصري فقط، وليست قيمة فيزيائية مقيسة.
-  const score = (amplitude / 100) * (surfaceArea / 2) / Math.max(distanceM, 0.5);
-  return score >= 0.6 ? "strong" : "weak";
+export function scopeDisplayLevel({ amplitude, distance, surface }: ScopeInputs): number {
+  const surfaceOrder: Record<Surface, number> = { small: 0, medium: 1, large: 2 };
+  if (amplitude === 0) return 0;
+  return 0.1 + 0.6 * (amplitude / 100 + (10 - distance) / 9.5 + surfaceOrder[surface] / 2) / 3;
 }
 
-/** درجة نسبية للعرض البصري (0…1) ليست قيمة فيزيائية. */
-export function displayLoudnessRatio(amplitude: number, distanceM: number, surfaceArea: number): number {
-  const raw = (amplitude / 100) * (surfaceArea / 2) / Math.max(distanceM, 0.5);
-  return Math.max(0, Math.min(1, raw / 4));
+export function compareScopeValues(value: number, reference: number): Relative {
+  const delta = value - reference;
+  return Math.abs(delta) < 1e-9 ? "same" : delta > 0 ? "higher" : "lower";
 }
 
-/**
- * تصنيف سعة الاهتزاز: القوي مقابل الضعيف.
- * تعتمد على سعة اهتزاز المنبع وحدها قبل أي مسافة، فتكون العلّة الفيزيائية
- * للشدّة هي السعة (ص 143–144).
- */
-export function amplitudeKind(amplitude: number): Loudness {
-  return amplitude >= 50 ? "strong" : "weak";
+/** المؤشرات تقارن بالحالة المرجعية؛ التواتر والطابع لا يدخلان في رسم الشدة. */
+export function scopeIndicators(inputs: ScopeInputs) {
+  const displayLevel = scopeDisplayLevel(inputs);
+  return {
+    displayLevel,
+    loudness: compareScopeValues(displayLevel, scopeDisplayLevel(SCOPE_REFERENCE)),
+    pitch: compareScopeValues(inputs.frequency, SCOPE_REFERENCE.frequency),
+    timbre: inputs.waveform,
+  };
 }
 
-/** ارتفاع الصوت من التواتر: تواتر أكبر ← صوت أحدّ (ص 145–146). */
-export function pitchOf(frequencyHz: number): Pitch {
-  return frequencyHz >= 400 ? "high" : "low";
-}
-
-/**
- * الطابع مستقلّ تمامًا عن التواتر والسعة والمسافة: يعتمد على شكل اهتزاز
- * المنبع فقط (ص 146). دالة صريحة تُثبّت هذا الاستقلال في الاختبارات.
- */
 export function timbreOf(waveform: Timbre): Timbre {
   return waveform;
 }

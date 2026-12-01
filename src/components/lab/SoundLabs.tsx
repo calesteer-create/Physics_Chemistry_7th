@@ -38,13 +38,11 @@ import {
   HEARING_MIN_HZ,
   SPEED_AIR,
   SPEED_WATER_GIVEN,
-  amplitudeKind,
   bandOf,
-  displayLoudnessRatio,
+  scopeIndicators,
   echoDistanceM,
   echoIsDistinct,
   echoTimeS,
-  pitchOf,
 } from "@/lib/sound-model";
 import styles from "./SoundLabs.module.css";
 
@@ -163,7 +161,7 @@ const LOUDNESS_QUESTIONS = [
       { id: "pitch", text: "ينخفض ارتفاع الصوت، فيصبح أغْلظ." },
       { id: "nothing", text: "لا يتغيّر المنحنى." },
     ],
-    correctId: "distance",
+    correctId: "loudness",
     explain: "بُعد السامع يؤثّر في الشدّة وحدها؛ والمسافة لا تغيّر تواتر المنبع ولا طابعه.",
   },
   {
@@ -180,9 +178,9 @@ const LOUDNESS_QUESTIONS = [
 ] as const;
 
 const SURFACE_OPTIONS = [
-  { id: "small", label: "سطح صغير", factor: 1 },
-  { id: "medium", label: "سطح متوسط", factor: 1.6 },
-  { id: "large", label: "سطح كبير", factor: 2 },
+  { id: "small", label: "سطح صغير" },
+  { id: "medium", label: "سطح متوسط" },
+  { id: "large", label: "سطح كبير" },
 ] as const;
 
 const WAVEFORM_OPTIONS = [
@@ -191,19 +189,14 @@ const WAVEFORM_OPTIONS = [
 ] as const;
 
 function ScopeScene({
-  amplitude,
+  shown,
   frequency,
-  distance,
-  surface,
   waveform,
 }: {
-  amplitude: number;
+  shown: number;
   frequency: number;
-  distance: number;
-  surface: number;
   waveform: "sine" | "rich";
 }) {
-  const shown = Math.max(0.06, Math.min(1, (amplitude / 100) * displayLoudnessRatio(amplitude, distance, surface) * 2.4));
   const cycles = Math.max(1, Math.round(frequency / 60));
   const gap = 640 / cycles;
   return (
@@ -223,7 +216,7 @@ function ScopeScene({
       <ArabicLabel at={[137, 84]} text="مجهرة" size={11.5} color={C.ink2} />
       <Vector from={[164, 52]} to={[202, 52]} color={C.wave} width={2.4} />
       <rect x={212} y={26} width={470} height={52} rx={10} fill={C.screen} stroke={C.metalEdge} strokeWidth={2.6} />
-      <Waveform x={226} y={34} w={444} h={36} amplitude={shown} cycles={cycles} shape={waveform} color={C.screenGlow} width={1.9} />
+      <Waveform x={226} y={34} w={444} h={36} amplitude={shown} cycles={cycles} shape={waveform} normalizeShape color={C.screenGlow} width={1.9} />
       <ArabicLabel at={[447, 98]} text="راسم الاهتزاز الإلكتروني" size={11.5} color={C.ink2} />
 
       {/* الشاشة الكبيرة */}
@@ -242,6 +235,7 @@ function ScopeScene({
         amplitude={shown}
         cycles={cycles}
         shape={waveform}
+        normalizeShape
         color={C.screenGlow}
         width={2.6}
       />
@@ -269,10 +263,8 @@ function ScopeLab() {
   const [predictions, setPredictions] = useState<Record<string, string>>({});
   const [reviewed, setReviewed] = useState<Record<string, boolean>>({});
 
-  const surface = SURFACE_OPTIONS.find((s) => s.id === surfaceId)!.factor;
   const waveform: "sine" | "rich" = waveformId === "rich" ? "rich" : "sine";
-  const loudness = amplitudeKind(amplitude);
-  const pitch = pitchOf(frequency);
+  const { loudness, pitch, displayLevel } = scopeIndicators({ amplitude, frequency, distance, surface: surfaceId, waveform: waveformId });
   const audible = frequency >= HEARING_MIN_HZ && frequency <= HEARING_MAX_HZ;
 
   const effects = [
@@ -292,7 +284,9 @@ function ScopeLab() {
       <p className={styles.labIntro}>
         تجربة الكتاب تستعمل علبة رنانات ومطرقة ومجهرة وراسم اهتزاز إلكتروني ومنبع تيار.
         غيّر متغيّرًا واحدًا في كل مرة، وتوقّع النتيجة قبل أن تنظر إلى الشاشة.
-        المنحنى المعروض <strong>رسم تخطيطي</strong>، لا قياس حقيقي للإشارة.
+        المنحنى المعروض <strong>رسم تخطيطي</strong>، لا قياس حقيقي للإشارة. سعة المنبع يبيّنها
+        منزلق الطرق، أما المنحنى ومؤشر الشدّة فيمثلان الإشارة الواصلة إلى المجهرة.
+        المؤشرات تقارن بحالة البدء، وليست حدودًا علمية للقوي أو الحاد.
       </p>
 
       <div className={styles.grid}>
@@ -388,15 +382,15 @@ function ScopeLab() {
 
           <div className={styles.numeric}>
             <div className={styles.metric}>
-              <span className={styles.metricLabel}>الشدّة (نوعية)</span>
-              <span className={styles.metricValue} data-loudness={loudness}>
-                {loudness === "strong" ? "قوية" : "ضعيفة"}
+              <span className={styles.metricLabel}>الشدّة الواصلة مقارنة بحالة البدء</span>
+              <span className={styles.metricValue} data-loudness={loudness} data-display-level={displayLevel}>
+                {loudness === "higher" ? "أكبر في المحاكاة" : loudness === "lower" ? "أقل في المحاكاة" : "كما في حالة البدء"}
               </span>
             </div>
             <div className={styles.metric}>
-              <span className={styles.metricLabel}>الارتفاع (نوعية)</span>
+              <span className={styles.metricLabel}>الارتفاع مقارنة بحالة البدء</span>
               <span className={styles.metricValue} data-pitch={pitch}>
-                {pitch === "high" ? "حاد" : "غليظ"}
+                {pitch === "higher" ? "أحدّ" : pitch === "lower" ? "أغلظ" : "كما في حالة البدء"}
               </span>
             </div>
             <div className={styles.metric}>
@@ -428,7 +422,7 @@ function ScopeLab() {
         </div>
 
         <div className={styles.panel}>
-          <ScopeScene amplitude={amplitude} frequency={frequency} distance={distance} surface={surface} waveform={waveform} />
+          <ScopeScene shown={displayLevel} frequency={frequency} waveform={waveform} />
 
           {LOUDNESS_QUESTIONS.map((q) => (
             <div key={q.id} style={{ marginTop: 16 }}>
@@ -471,7 +465,9 @@ function ScopeLab() {
           <Assumptions
             items={[
               "المنحنى المعروض رسم تخطيطي لا صورة فوتوغرافية للإشارة، والقياسات النسبية للتوضيح فقط.",
-              "الشدّة تُعرض نوعيةً (قوية/ضعيفة) ولا تُحسب عددًا؛ فالكتاب يذكر نتيجتين تجريبيتين بلا صيغة.",
+              "موضع المنحنى ومؤشر الشدّة تمثيل توضيحي مقارن بحالة البدء، لا قيمة مقيسة ولا قانون حسابي؛ عند تغيير عدة متغيّرات معًا قد تتعاكس آثارها.",
+              "السطوح فئات مرتّبة لتوضيح تجربة الكتاب فقط، ولا تمثّل معاملات أو نسبًا بين المساحات، ولا تعمّم النتيجة على كل المنابع.",
+              "المقارنة في الارتفاع بحالة البدء فقط، وليست عتبة تفصل الحاد من الغليظ.",
               "تواتر المنبع لا يتغيّر بتقريب المجهرة أو تبعيدها، والمسافة لا تغيّر الطابع.",
               "الطابع هنا مبني على «شكل اهتزاز المنبع» كما في ص 146، دون تحليل مكوّنات التواتر.",
             ]}
@@ -513,7 +509,7 @@ function HearingLab() {
       </div>
       <p className={styles.labIntro}>
         حرّك المؤشّر على محور التواترات واقرأ التصنيف من موضعه على المخطّط: أهو أدنى من
-        <TeX>20&#95;\mathrm&#123;Hz&#125;</TeX>، أم بين الحدّين، أم أعلى من <TeX>20000&#95;\mathrm&#123;Hz&#125;</TeX>؟
+        <TeX>{String.raw`20\,\mathrm{Hz}`}</TeX>، أم بين الحدّين، أم أعلى من <TeX>{String.raw`20000\,\mathrm{Hz}`}</TeX>؟
         ثم اختر الكائن الذي توقّع أن يسمع هذا التواتر.
       </p>
       <p className={styles.labIntro} style={{ color: "#8a5a00", fontWeight: 800 }}>
@@ -800,7 +796,7 @@ function EchoLab() {
               <div className={`${styles.feedback} ${prediction === correctId ? styles.feedbackGood : styles.feedbackWarn}`} data-feedback="echo">
                 {prediction === correctId ? "إجابة صحيحة. " : "راجع: "}
                 {distinct
-                  ? `زمن الرحلة ${time.toFixed(2)} ثانية لا يقلّ عن 0.1 ثانية، فيصل الصدى قبل أن ينطفئ أثر الصوت الأصلي، فتسمعه منفصلًا.`
+                  ? `زمن الرحلة ${time.toFixed(2)} ثانية لا يقلّ عن 0.1 ثانية، فيصل الصدى بعد انقضاء زمن بقاء الإحساس بالصوت الأصلي، فتسمعه منفصلًا.`
                   : `زمن الرحلة ${time.toFixed(2)} ثانية أقل من 0.1 ثانية، فلا تستطيع الأذن تمييز الصدى عن الصوت الأصلي (لاحظ الشرط في ص 147).`}
                 {" "}
                 في الهواء تكون العتبة 17 مترًا لأن <TeX>{String.raw`340\times\dfrac{0.1}{2}=17`}</TeX>.

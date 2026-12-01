@@ -309,6 +309,12 @@ export function Carrier({ from, to, color = C.guide, width = 1.5 }: { from: Pt; 
  * `shape="sine"` منحنى نقي، و`shape="rich"` منحنى مركّب (تغطية موجة صغيرة على
  * الأساس) لتمثيل شكل اهتزاز مختلف في الطابع — رسم تخطيطي معلَن لا قياس.
  */
+// عامل بصري لتثبيت ذروة الإشارة المركّبة عند مقارنة الطابع فقط.
+const RICH_PEAK = Math.max(...Array.from({ length: 4096 }, (_, i) => {
+  const phase = i * Math.PI * 2 / 4096;
+  return Math.abs(Math.sin(phase) + 0.38 * Math.sin(phase * 3 + 0.7));
+}));
+
 export function Waveform({
   x,
   y,
@@ -320,6 +326,7 @@ export function Waveform({
   width = 2.4,
   shape = "sine",
   dashedAxis = true,
+  normalizeShape = false,
 }: {
   x: number;
   y: number;
@@ -331,6 +338,7 @@ export function Waveform({
   width?: number;
   shape?: "sine" | "rich";
   dashedAxis?: boolean;
+  normalizeShape?: boolean;
 }) {
   const amp = (h / 2) * Math.max(0, Math.min(1, amplitude));
   const steps = 240;
@@ -339,7 +347,10 @@ export function Waveform({
     const t = i / steps;
     const phase = t * cycles * Math.PI * 2;
     let value = amp * Math.sin(phase);
-    if (shape === "rich") value += amp * 0.38 * Math.sin(phase * 3 + 0.7);
+    if (shape === "rich") {
+      value += amp * 0.38 * Math.sin(phase * 3 + 0.7);
+      if (normalizeShape) value /= RICH_PEAK;
+    }
     points.push(`${(x + t * w).toFixed(2)},${(y + h / 2 - value).toFixed(2)}`);
   }
   const box = (h / 2).toFixed(1);
