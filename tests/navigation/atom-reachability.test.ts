@@ -51,7 +51,9 @@ test("الدرس منشور في الوحدة الرابعة وبقية دروس
   const unit4 = units.find((unit) => unit.slug === "unit-4");
   assert.equal(unit4?.status, "active");
   assert.equal(unit4?.lessons.find((item) => item.slug === "atom")?.status, "published");
-  for (const slug of ["sound-waves", "thermal-container-project"]) {
+  // «الأمواج الصوتية» نُشر في مهمّة لاحقة (خط أساس مستقل في notebook-invariance)؛
+  // يبقى هنا التحقق من بقاء درس المشروع «قيد الإعداد» فقط.
+  for (const slug of ["thermal-container-project"]) {
     assert.equal(unit4?.lessons.find((item) => item.slug === slug)?.status, "pending", slug);
     assert.equal(getLesson(slug), undefined, slug);
   }
@@ -64,7 +66,7 @@ test("صفحة الوحدات وصفحة الوحدة الرابعة تقودا�
   assert.ok(hrefs(html).some((x) => /^\/lessons\/atom\/?$/.test(x)), "الوحدة الرابعة لا ترتبط بدرس الذرّة");
   assert.ok(html.includes("الذرّة"));
   // دروس الوحدة الرابعة الأخرى لا تُفتح من الوحدة.
-  assert.ok(!hrefs(html).some((x) => /^\/lessons\/(sound-waves|thermal-container-project)\/?$/.test(x)));
+  assert.ok(!hrefs(html).some((x) => /^\/lessons\/thermal-container-project\/?$/.test(x)));
   // لا يتسرّب درس «الضغط في السوائل» إلى الوحدة الرابعة.
   assert.ok(!html.includes("الضغط في السوائل"));
 });

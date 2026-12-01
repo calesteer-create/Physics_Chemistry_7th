@@ -9,13 +9,14 @@ import { pressureLesson } from "./lessons/unit2/pressure";
 import { pressureInLiquidsLesson } from "./lessons/unit2/pressure-in-liquids";
 import { elementsAndCompoundsLesson } from "./lessons/unit4/elements-and-compounds";
 import { atomLesson } from "./lessons/unit4/atom";
+import { soundWavesLesson } from "./lessons/unit4/sound-waves";
 
 /**
  * السجل المركزي للمحتوى.
  * تُضاف الدروس المنهجية هنا بعد ورود صور الكتاب المدرسي واعتمادها.
  */
 
-const LESSONS: Lesson[] = [orientationLesson, motionAndRestLesson, forceAndMotionLesson, forceOnOneSupportLesson, workAndPowerLesson, simpleMachinesLesson, pressureLesson, pressureInLiquidsLesson, atomLesson, elementsAndCompoundsLesson];
+const LESSONS: Lesson[] = [orientationLesson, motionAndRestLesson, forceAndMotionLesson, forceOnOneSupportLesson, workAndPowerLesson, simpleMachinesLesson, pressureLesson, pressureInLiquidsLesson, atomLesson, elementsAndCompoundsLesson, soundWavesLesson];
 
 export const units: Unit[] = [
   {
@@ -66,7 +67,7 @@ export const units: Unit[] = [
     lessons: [
       { slug: "atom", title: "الذرّة", status: "published" },
       { slug: "elements-and-compounds", title: "العناصر والمركّبات", status: "published" },
-      { slug: "sound-waves", title: "الأمواج الصوتية", status: "pending" },
+      { slug: "sound-waves", title: "الأمواج الصوتية", status: "published" },
       { slug: "thermal-container-project", title: "مشروع الحافظة الحرارية للسائل", status: "pending" },
     ],
   },

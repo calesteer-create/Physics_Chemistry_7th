@@ -74,6 +74,7 @@ import {
 import type { ReactNode } from "react";
 import { ElementMoleculeFigures, CompoundFigures, BookMoleculeFigures, ElementSamplesFigure, ExperimentFigure, FormulaReadingFigure, ConceptMapFigure } from "./elements-figures";
 import { ATOM_FIGURES } from "./atom-figures";
+import { SOUND_FIGURES } from "./sound-figures";
 
 /**
  * مكتبة الرسومات الرقمية المعاد إنتاجها.
@@ -192,6 +193,7 @@ const FIGURES: Record<string, () => ReactElement> = {
   "liquid-pressure-book-question": BookQuestionFigure,
   "liquid-pressure-graph": LiquidGraphFigure,
   ...ATOM_FIGURES,
+  ...SOUND_FIGURES,
   "elements-formula": FormulaReadingFigure,
   "elements-map": ConceptMapFigure,
   "elements-samples": ElementSamplesFigure,
